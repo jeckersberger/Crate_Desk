@@ -1,0 +1,24 @@
+go 1.26.0
+
+use (
+	./pkg/common
+	./services/ai
+	./services/audit
+	./services/auth
+	./services/crew
+	./services/customer
+	./services/document
+	./services/expense
+	./services/federation
+	./services/insurance
+	./services/inventory
+	./services/invoice
+	./services/maintenance
+	./services/notification
+	./services/project
+	./services/reporting
+	./services/scanner
+	./services/transport
+	./services/warehouse
+	./services/workflow
+)

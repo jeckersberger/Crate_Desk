@@ -1,0 +1,33 @@
+<resources>
+    <string name="rfid_untagged_only">Geräte ohne Tag</string>
+    <string name="rfid_all_devices">Alle Geräte</string>
+    <string name="rfid_untagged_none">Kein Gerät ohne Tag gefunden.</string>
+    <string name="rfid_untagged_more">Weitere suchen</string>
+    <string name="rfid_no_device_found">Kein Gerät gefunden. Bitte Suche ändern.</string>
+    <string name="device_location">Lagerort</string>
+    <string name="device_stock_total">Bestand: %1$d, davon verfügbar: %2$d</string>
+    <string name="device_project">Aktuelles Projekt</string>
+    <string name="device_no_project">Zurzeit nicht ausgegeben</string>
+    <string name="device_project_line">%1$s · Menge %2$d</string>
+    <string name="device_project_line_until">%1$s · Menge %2$d · bis %3$s</string>
+    <string name="device_next_check">Nächste Prüfung</string>
+    <string name="device_electrical_check">Elektrische Prüfung</string>
+    <string name="device_check_due">%1$s: %2$s</string>
+    <string name="device_check_overdue">%1$s: überfällig seit %2$s</string>
+    <string name="device_no_check">Keine Prüfung eingetragen</string>
+    <string name="device_last_check_failed">Letzte elektrische Prüfung nicht bestanden</string>
+    <string name="device_part_failed">Konnte nicht geladen werden</string>
+    <string name="device_blocked">Gesperrt: %1$s</string>
+    <string name="device_notes">Notiz</string>
+    <string name="device_serial">Seriennummer</string>
+    <string name="own_device">Eigenes Gerät</string>
+    <string name="on_loan_from">Leihgerät von %1$s</string>
+    <string name="loaned_device_name">%1$s (Leihgerät von %2$s)</string>
+    <string name="loaned_until">Leihgerät, zur Verfügung bis %1$s</string>
+    <string name="which_device">Welches Gerät ist es?</string>
+    <string name="which_device_hint">Dieser Code gehört zu mehreren Geräten. Bitte das Gerät antippen, das Sie in der Hand haben.</string>
+    <string name="no_device_chosen">Es wurde kein Gerät ausgewählt. Bitte erneut scannen.</string>
+    <string name="loaned_device_not_counted">Das ist ein Leihgerät. Leihgeräte gehören nicht zur Inventur.</string>
+    <string name="loaned_device_keeps_tag">Das ist ein Leihgerät von %1$s. Sein RFID-Tag kommt vom Partner und wird hier nicht geändert.</string>
+    <string name="code_shared_not_booked">Der Code gehört zu mehreren Geräten. Nicht gebucht, bitte das Gerät neu scannen und auswählen.</string>
+</resources>

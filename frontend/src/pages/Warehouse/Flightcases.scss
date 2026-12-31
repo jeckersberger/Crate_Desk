@@ -1,0 +1,3 @@
+.flightcasesPage { .caseTechnical p { overflow-wrap: anywhere; font-size: 12px; } h3 { font-size: 16px; } .countTable + nav { margin-top: 12px; } form { margin: 16px 0; } .countTable input { min-width: 80px; } .caseReport { border-top: 3px solid #245faa; } @media print { .caseReport { border: 0; } .caseTechnical { display: block; } } }
+@media(max-width:600px) { .flightcasesPage .countTable { th, td { padding: 7px 5px; font-size: 13px; } td input[type=number] { width: 64px; min-width: 58px; } button { padding: 7px; font-size: 12px; } } }
+@media print { .flightcasesPage details::details-content { content-visibility: visible; display: block; } }

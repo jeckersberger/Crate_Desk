@@ -1,0 +1,58 @@
+<resources>
+    <plurals name="checkout_days_left">
+        <item quantity="one">Noch %1$d Tag</item>
+        <item quantity="other">Noch %1$d Tage</item>
+    </plurals>
+    <plurals name="items_count">
+        <item quantity="one">%1$d Artikel</item>
+        <item quantity="other">%1$d Artikel</item>
+    </plurals>
+    <plurals name="bookings_confirmed">
+        <item quantity="one">%2$s: %1$d Buchung bestätigt</item>
+        <item quantity="other">%2$s: %1$d Buchungen bestätigt</item>
+    </plurals>
+    <plurals name="flightcase_items_inside">
+        <item quantity="one">%2$s · %1$d Artikel gehört hinein</item>
+        <item quantity="other">%2$s · %1$d Artikel gehören hinein</item>
+    </plurals>
+    <plurals name="rejected_closed_rest_booked">
+        <item quantity="one">Abgelehnte Positionen geschlossen. %1$d Position ist gebucht; das Übergabeprotokoll dafür bleibt zum Abschluss vorgemerkt.</item>
+        <item quantity="other">Abgelehnte Positionen geschlossen. %1$d Positionen sind gebucht; das Übergabeprotokoll dafür bleibt zum Abschluss vorgemerkt.</item>
+    </plurals>
+    <plurals name="old_scans_without_account">
+        <item quantity="one">%1$d alter Scan ohne Kontozuordnung wurde nicht gesendet. Bitte den Administrator fragen.</item>
+        <item quantity="other">%1$d alte Scans ohne Kontozuordnung wurden nicht gesendet. Bitte den Administrator fragen.</item>
+    </plurals>
+    <plurals name="entries_cannot_be_retried">
+        <item quantity="one">%1$d Eintrag kann nicht wiederholt werden; Details über „Wiederholen“ am Eintrag.</item>
+        <item quantity="other">%1$d Einträge können nicht wiederholt werden; Details über „Wiederholen“ am Eintrag.</item>
+    </plurals>
+    <plurals name="results_on_page">
+        <item quantity="one">%1$d Treffer · Seite %2$s</item>
+        <item quantity="other">%1$d Treffer · Seite %2$s</item>
+    </plurals>
+    <plurals name="stock_short_for_projects">
+        <item quantity="one">Für %1$d Projekt reicht der Bestand nicht mehr. Bitte die Planung prüfen.</item>
+        <item quantity="other">Für %1$d Projekte reicht der Bestand nicht mehr. Bitte die Planung prüfen.</item>
+    </plurals>
+    <plurals name="scan_tags_found">
+        <item quantity="one">%1$d Tag gefunden</item>
+        <item quantity="other">%1$d Tags gefunden</item>
+    </plurals>
+    <plurals name="pending_scans">
+        <item quantity="one">%1$d Scan ausstehend</item>
+        <item quantity="other">%1$d Scans ausstehend</item>
+    </plurals>
+    <plurals name="count_lines_become_stock">
+        <item quantity="one">Die gezählte Menge (%1$d Position) wird als neuer Bestand übernommen. Abweichungen sorgfältig prüfen.</item>
+        <item quantity="other">Die gezählten Mengen (%1$d Positionen) werden als neuer Bestand übernommen. Abweichungen sorgfältig prüfen.</item>
+    </plurals>
+    <plurals name="excluded_scans_count">
+        <item quantity="one">%1$d ausgeschlossener Scan: %2$s</item>
+        <item quantity="other">%1$d ausgeschlossene Scans: %2$s</item>
+    </plurals>
+    <plurals name="rfid_codes_count">
+        <item quantity="one">RFID-Erfassung · %1$d Kennung</item>
+        <item quantity="other">RFID-Erfassung · %1$d Kennungen</item>
+    </plurals>
+</resources>

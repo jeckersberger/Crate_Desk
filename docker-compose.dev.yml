@@ -1,0 +1,60 @@
+# Nur für die Entwicklung: macht die Dienste einzeln unter 127.0.0.1 erreichbar.
+# docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+services:
+  auth:
+    ports:
+      - "127.0.0.1:8001:8001"
+  inventory:
+    ports:
+      - "127.0.0.1:8002:8002"
+  project:
+    ports:
+      - "127.0.0.1:8003:8003"
+  customer:
+    ports:
+      - "127.0.0.1:8019:8019"
+  scanner:
+    ports:
+      - "127.0.0.1:8004:8004"
+  warehouse:
+    ports:
+      - "127.0.0.1:8005:8005"
+  document:
+    ports:
+      - "127.0.0.1:8007:8007"
+  crew:
+    ports:
+      - "127.0.0.1:8008:8008"
+  reporting:
+    ports:
+      - "127.0.0.1:8016:8016"
+  federation:
+    ports:
+      - "127.0.0.1:8009:8009"
+  maintenance:
+    ports:
+      - "127.0.0.1:8010:8010"
+  transport:
+    ports:
+      - "127.0.0.1:8011:8011"
+  insurance:
+    ports:
+      - "127.0.0.1:8012:8012"
+  workflow:
+    ports:
+      - "127.0.0.1:8013:8013"
+  ai:
+    ports:
+      - "127.0.0.1:8014:8014"
+  notification:
+    ports:
+      - "127.0.0.1:8015:8015"
+  audit:
+    ports:
+      - "127.0.0.1:8017:8017"
+  expense:
+    ports:
+      - "127.0.0.1:8018:8018"
+  invoice:
+    ports:
+      - "127.0.0.1:8006:8006"

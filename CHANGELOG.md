@@ -1,0 +1,73 @@
+# Änderungen
+
+Jede Version beginnt mit `## Nummer (Datum)`. CrateDesk liest diese Datei bei der täglichen Update-Suche und
+zeigt die Punkte neuerer Versionen unter Einstellungen → Softwareversion an.
+
+## 1.0.0 (2026-12-30)
+
+- Neu aufgebaute Software für Lager, Projekte, Rechnungen, Crew, Transport und Werkstatt
+- Steuerübersicht nach Zahlungsdatum für die Einnahmenüberschussrechnung
+- Rechnungen, Zahlungen und Belege sind nach dem Festschreiben unveränderlich
+- Tägliche Suche nach neuen Versionen auf GitHub
+- Updates der Scanner-App lassen sich vom Server aus anstoßen
+- Geräte, Typen, Sets, Etiketten, Zeitleiste und Engpässe liegen gemeinsam unter „Equipment“
+- Ein Suchfeld für Kunden, Projekte und Geräte; neue Kunden lassen sich direkt aus dem Projekt anlegen
+- Kundennummern werden automatisch vergeben; eigene Nummern bleiben möglich und sind je Firma eindeutig
+- Packlisten übernehmen alle zugewiesenen Geräte auf einmal
+- Rechnungen zeigen vor dem Abschließen, welche Angaben noch fehlen
+- Rechnungen, Angebote, Ausgaben und Kaufpreise sehen nur Administratoren und Manager
+- Schutz vor dem Erraten von Passwörtern, ohne dass Fremde ein Konto aussperren können
+- Impressum und Datenschutzerklärung mit den Angaben der eigenen Firma
+- Einrichtung auf einem Windows-Rechner oder Mini-PC
+- Lager als Liste mit Suche, Filtern und Umlagern; mehrere Lager und Außenlager mit Lagerplätzen
+- Verbrauchsmaterial mit Einheit und Mindestbestand; Warnung in der Liste, auf der Startseite und als Benachrichtigung
+- Kunden nehmen Angebote über einen Link an; danach führen „Nächste Schritte“ zu Auftragsbestätigung und Projekt
+- Hinweise bei Kundenantworten, überfälligen Rechnungen und Rückgaben, fälligen Prüfungen, Einsätzen und Aufgaben, je Benutzer und Firma abschaltbar
+- Schlussrechnung mit Abzug der Abschläge, Gutschrift zu einer Rechnung
+- Wiederkehrende Ausgaben und Budgets je Kategorie
+- Fotos und Dateien an Geräten und Gerätetypen, Vorschaubilder in Listen und Suche
+- Miete, Auf- und Abbau auf Wunsch mit Uhrzeit; Verfügbarkeit, Reservierungen und Rückgaben rechnen minutengenau
+- Neue Projektzeiten nehmen das Material mit; fehlt etwas, nennt CrateDesk Gerät, Zeitraum und das andere Projekt
+- Farbige Schrift ist im hellen und dunklen Design überall gut lesbar
+- Das Lager darf bei der Ausgabe ungeplante Geräte zum Projekt dazunehmen; verringern oder verschieben kann die Planung nur das Büro
+- Miettage zählen nach Kalendertagen oder je angefangene 24 Stunden
+- Zubehör am Gerät: „gehört immer dazu“ oder „Vorschlag“, beim Zuweisen zum Projekt gleich mit auswählbar
+- Anmeldung in zwei Schritten mit einer App, Wiederherstellungscodes und Vorgabe für Administratoren und Manager
+- Personendaten: Auskunft als Datei und endgültiges Entfernen für Kunden, Ansprechpartner und ausgeschiedene Benutzer
+- 19 Branchen mit passenden Begriffen („Projekt“ heißt dann zum Beispiel „Baustelle“ oder „Auftrag“), Kategorien, eigenen Gerätefeldern und Vorlagen für Prüfungen; alles unter Einstellungen → Branche änderbar
+- Zählerstände je Kategorie: Betriebsstunden, Kilometer, Tankfüllung und Zähler bei Ausgabe und Rückgabe mit Unterschied je Projekt
+- Reinigung nach der Rückgabe: Material der gewählten Kategorien geht erst wieder heraus, wenn es als gereinigt gemeldet ist
+- Die Suche nach Geräten findet auch Werte eigener Felder, zum Beispiel ein Kennzeichen
+- Zwei Firmen mit eigenem CrateDesk verbinden sich per Einladungscode, ohne zentralen Server; auch wenn nur eine Seite von außen erreichbar ist
+- Leihe zwischen verbundenen Firmen: freigegebene Geräte minutengenau suchen, anfragen, zusagen oder etwas anderes vorschlagen; Angebot, Projekt und Reservierungen entstehen beim Verleiher von selbst
+- Leihgeräte stehen für die Dauer der Leihe im eigenen Bestand und lassen sich mit dem Etikett des Partners scannen; die Scanner-App fragt nach, wenn zwei Geräte denselben Code haben
+- Oberfläche auf Deutsch oder Englisch, je Benutzer einstellbar; auch Meldungen des Servers und der Scanner-App
+- Angebote, Rechnungen, Lieferscheine, Mahnungen und E-Mails an Kunden auf Deutsch oder Englisch, unabhängig von der Oberfläche; Vorgabe je Kunde, eigene Texte je Sprache
+- Webshop: Kunden suchen Geräte und Sets mit Fotos, Preis und Verfügbarkeit aus und fragen unverbindlich an oder bestellen; daraus entstehen Angebot, Kunde, Projekt und Reservierungen. Ab Werk ausgeschaltet
+- Lieferkosten im Webshop: pauschal, nach Postleitzahl, nach Entfernung oder auf Anfrage, auf Wunsch kostenlos ab einem Warenwert; der Kunde sieht sie vor dem Absenden, im Angebot stehen sie als eigene Position
+- Touren mit Strecke und Preis je Kilometer: Vorschlag aus Firmenadresse und Veranstaltungsort, auf Wunsch automatisch berechnet (openrouteservice, eigener Schlüssel nötig); die Fahrt steht als eigene Position auf Angebot und Rechnung
+- Aufgaben mit Person und Termin, auch im Projekt und auf der Startseite
+- Auswertungen je Kunde und Gerät, nicht abgerechnete Projekte und überfällige Rückgaben
+- Frei einstellbare Mietpreise: Tagesstaffeln, Mengenstaffeln, Saison, Wochenpreis und fester Kundenrabatt
+- Geräte und Sets mit berechnetem Preis in Angebote und Rechnungen übernehmen; Preis, Menge und Text bleiben änderbar
+- Belege gestalten: Logo, Schrift, Farben und Spalten je Belegart mit Vorschau; Pflichtangaben lassen sich verschieben, eigene Texte und Ansprechpartner ein- und ausschalten
+- Auftragsbestätigung, Lieferschein und Rückgabeschein mit eigener Nummer; Liefer- und Rückgabescheine erstellt auch das Lager
+- Projektliste mit vier Ansichten („Aktuell“, „Abschließen & abrechnen“, „Erledigt“, „Alle“), nach Termin gegliedert; das Projekt zeigt Fortschritt und Stand von Material, Crew, Touren, Aufgaben und Rechnungen auf einen Blick
+- „Einrichtung und Hilfe“ erkennt selbst, was schon eingerichtet ist, führt zum nächsten Schritt und enthält durchsuchbare Anleitungen; auf Wunsch beantwortet eine KI Fragen dazu
+- KI-Antworten werden nicht mehr nach 15 Sekunden abgebrochen; voreingestellt ist ein aktuelles Modell
+- Kontoauszüge lassen sich als PDF, CSV oder CAMT einlesen; PDF-Auszüge werden gegen den Kontostand geprüft, und dieselbe Buchung aus zwei Formaten kommt nicht doppelt an
+- Belege lassen sich aus Foto oder PDF auslesen, ohne KI und nur auf dem eigenen Server; unsichere Angaben sind markiert und müssen vor der Freigabe bestätigt werden
+- Sicherungen werden auf Wunsch automatisch auf ein NAS oder in einen Online-Speicher kopiert, auch verschlüsselt; Fehler stehen auf der Startseite, und Kopien lassen sich zurückholen
+- Personal lässt sich bei Partnerfirmen anfragen, mit Position, Anzahl, Uhrzeit und Preis; der Partner teilt intern jemanden ein, Namen werden nicht übertragen
+- Einsätze gelten auf Wunsch auf die Minute genau und mit Ort; solche Einsätze können sich für eine Person nicht überschneiden
+- Doppelte Einteilungen fallen auch ohne Uhrzeit auf: Ist jemand an dem Tag schon eingeteilt oder abwesend, fragt CrateDesk vor dem Eintragen nach
+- Der Kalender zeigt neben Projekten auch Einsätze und Aufgaben
+- E-Checks lassen sich als CSV oder Excel aus dem Messgerät übernehmen; Spalten werden einmal zugeordnet, unklare Zeilen bleiben zur Prüfung stehen, und dieselbe Datei legt nichts doppelt an
+- Angebote und Rechnungen gliedern sich in Mietgeräte nach Bereich, Verbrauchsmaterial, Personal, Transport und weitere Leistungen, jeweils mit Zwischensumme; Mietzeitraum und Mietdauer stehen oben, abweichende Dauern an der Position
+- Angebote beginnen mit einem Anschreiben mit Lieferadresse, Projekt, Zeitraum, Gewicht und Volumen und enden mit einem Unterschriftsfeld; beides lässt sich in „Belege gestalten“ abschalten
+- Behoben: Verbrauchsmaterial wurde auf Angeboten je Miettag berechnet, jetzt je Einheit
+- Aufgeräumte Oberfläche: Menü in Gruppen, neue Startseite, einheitliche Farben und Knöpfe, neue Anmeldeseite
+- Scanner-App: „Mein Tag“ mit Einsätzen, Touren und Aufgaben, Zählerstände bei Ausgabe und Rückgabe, Reinigung melden, helle und dunkle Darstellung
+- Scanner-App: Fotos auch bei der Ausgabe; gesperrte Geräte werden beim Packen mit Grund gemeldet
+- Skonto auf Angeboten und Rechnungen: Satz und Frist je Beleg oder als Vorgabe, mit Datum und Betrag gedruckt und in der E-Rechnung; bei der Zahlung und im Bankabgleich wird der Abzug erkannt, die Umsatzsteuer berichtigt und für DATEV gebucht
+- Kaution je Projekt: im Angebot nennen, Eingang, Rückzahlung, Einbehalt und Verrechnung mit einer Rechnung buchen, Quittung als PDF; verwahrtes Geld zählt nicht als Einnahme

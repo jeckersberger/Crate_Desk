@@ -1,0 +1,35 @@
+import { useCallback, useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
+import { handoverProtocols, signatureBlob } from '../../../services/handoverProtocols'
+import { handoverType, type HandoverProtocol } from '../../../types/handoverProtocol'
+import { PhotoImage } from '../../Equipment/ReturnPhotoGallery'
+import { isIssuePhoto } from '../../../services/returnPhotos'
+import { useAuthStore } from '../../../stores/authStore'
+import { rentalError } from '../../../services/projectRental'
+const time = (v: string) => new Date(v).toLocaleString('de-DE')
+export function HandoverReport({ protocol: p, projectName, sessionKey }: { protocol: HandoverProtocol; projectName: string; sessionKey: string }) {
+  const [photoPage, setPhotoPage] = useState(1), [ready, setReady] = useState<Record<string, boolean>>({}), [signature, setSignature] = useState(''), [signatureReady, setSignatureReady] = useState(false), [error, setError] = useState('')
+  const actorName = useAuthStore(s => s.token && s.tenantId === p.session.tenant_id && s.user?.id === p.session.started_by && s.user.name.trim() ? s.user.name : `Benutzer ${p.session.started_by.slice(0, 8)}`)
+  const onReady = useCallback((id: string, loaded: boolean) => setReady(r => r[id] === loaded ? r : { ...r, [id]: loaded }), [])
+  const photos = p.photos.slice((photoPage - 1) * 6, photoPage * 6), verified = p.events.filter(e => e.stock_revision > 0 && ['checkin', 'checkout'].includes(e.action)), total = verified.reduce((n, e) => n + e.quantity, 0), damaged = verified.filter(e => e.disposition === 'damaged').reduce((n, e) => n + e.quantity, 0)
+  useEffect(() => {
+    let active = true, url = ''; setSignature(''); setSignatureReady(!p.signature_sha256); setError('')
+    void signatureBlob(p).then(blob => { if (active && blob) { url = URL.createObjectURL(blob); setSignature(url) } }).catch(e => { if (active) setError(rentalError(e)) })
+    return () => { active = false; if (url) URL.revokeObjectURL(url) }
+  }, [p])
+  const printable = signatureReady && !error && photos.every(photo => ready[photo.id])
+  return <article className="handoverReport" aria-label="Übergabeprotokoll"><header><div><h2>{handoverType(p.session.session_type)} · {projectName}</h2><p>{p.finalized_at ? `Abgeschlossen am ${time(p.finalized_at)} · Prüfsumme geprüft` : 'Entwurf / Altsitzung – kein verifiziert abgeschlossener Übergabebeleg'}</p></div><button className="protocolNoPrint" disabled={!printable} onClick={() => window.print()}>Protokoll drucken / PDF</button></header>
+    {!printable && <p className="protocolNoPrint" role="status">Druck erst möglich, wenn Unterschrift und der angezeigte Fotoanhang vollständig geladen sind.</p>}{error && <p role="alert">{error}</p>}
+    <dl className="protocolFacts"><div><dt>Beleg-ID</dt><dd>{p.session.id.slice(0, 8)}</dd></div><div><dt>Begonnen</dt><dd>{time(p.session.started_at)}</dd></div><div><dt>Verantwortlich</dt><dd>{actorName}</dd></div><div><dt>Bestätigte Positionen / Menge</dt><dd>{verified.length} / {total}{p.session.session_type === 'checkin' && ` · davon beschädigt: ${damaged}`}</dd></div></dl>
+    {verified.length === 0 && <p>Keine verifizierten Bestandspositionen vorhanden. Frühere Scans bestätigen keine Ausgabe oder Rücknahme.</p>}
+    <div className="protocolTable"><table><thead><tr><th>Equipment</th><th>Menge</th><th>Buchung / Zustand</th><th>Zeit / Vermerk</th></tr></thead><tbody>{p.events.map(e => <tr key={e.id}><td>{e.equipment_id ? <EquipmentName id={e.equipment_id} session={sessionKey} /> : 'Equipment nicht zugeordnet'}</td><td>{e.quantity}</td><td>{e.stock_revision > 0 ? `${handoverType(e.action)} bestätigt` : 'Nicht als Bestandsbuchung verifiziert'}{e.disposition && <><br />{e.disposition === 'damaged' ? 'Beschädigt / gesperrt' : 'Einsatzbereit'}</>}{e.case_reference && <><br /><Link to={`/warehouse/flightcases/dispatches?dispatch=${e.case_reference.dispatch_id}`}>Bestätigte Case-Ausgabe</Link></>}{e.condition_rating != null && <><br />Bewertung {e.condition_rating} / 5</>}</td><td>{time(e.timestamp)}<br /><span className="protocolNotes">{e.condition_notes || 'Kein Vermerk erfasst.'}</span></td></tr>)}</tbody></table></div>
+    <section><h3>Unterschrift</h3>{signature ? <img className="protocolSignature" src={signature} alt="Verifizierte Übergabeunterschrift" onLoad={() => setSignatureReady(true)} onError={() => { setSignatureReady(false); setError('Unterschrift konnte nicht dargestellt werden.') }} /> : p.session.signature_data ? <p>Unterschrift vorhanden, aber ohne verifizierbaren Prüfnachweis. Sie wird nicht als bestätigte Unterschrift dargestellt.</p> : <p>Keine Unterschrift gespeichert.</p>}</section>
+    <section className="returnPhotos protocolPhotos"><h3>Fotoanhang</h3><p>Später ergänzte Fotos sind ein separater Anhang und nicht Bestandteil der Abschlussprüfsumme.</p>{p.photos.length ? <><p>Dargestellt und gedruckt: Fotos {(photoPage - 1) * 6 + 1}–{Math.min(photoPage * 6, p.photos.length)} von {p.photos.length}.</p><div className="protocolNoPrint photoPagination"><button disabled={photoPage === 1} onClick={() => setPhotoPage(photoPage - 1)}>Vorige Anhangseite</button><button disabled={photoPage * 6 >= p.photos.length} onClick={() => setPhotoPage(photoPage + 1)}>Nächste Anhangseite</button></div>{photos.map(photo => <figure key={photo.id}><PhotoImage photo={photo} onReady={onReady} /><figcaption>{isIssuePhoto(photo) ? 'Ausgabe' : 'Rückgabe'} {time(photo.occurred_at)} · Foto gespeichert {time(photo.created_at)}{!isIssuePhoto(photo) && <><br />{photo.condition_notes || 'Kein Rückgabevermerk.'}</>}</figcaption></figure>)}</> : <p>Keine Fotos mit diesen Positionen verknüpft.</p>}</section>
+    <details className="protocolTechnical"><summary>Technische Belegangaben</summary><dl><dt>Beleg-ID</dt><dd>{p.session.id}</dd><dt>Verantwortlicher Benutzer</dt><dd>{p.session.started_by}</dd></dl><ol>{p.events.map(e => <li key={e.id}>Bestandsbuchung {e.id}<br />Equipment {e.equipment_id || "nicht zugeordnet"}{e.case_reference && <><br />Case-Beleg {e.case_reference.operation_id}<br />Belegprüfsumme {e.case_reference.receipt_sha256}<br />Inhaltsprüfung {e.case_reference.check_id || "keine"}<br />Regelstand {e.case_reference.policy_revision}</>}</li>)}</ol>{p.photos.map(photo => <p key={photo.id}>Foto {photo.id}<br />Buchungsbeleg {photo.event_id}</p>)}<p>{p.sha256 ? 'Abschlussprüfsumme (SHA-256):' : 'Kein unveränderlicher Abschlussmanifest vorhanden.'}<br /><span className="protocolHash">{p.sha256}</span></p>{p.signature_sha256 && <p>Unterschriftsprüfsumme:<br /><span className="protocolHash">{p.signature_sha256}</span></p>}</details>
+  </article>
+}
+function EquipmentName({ id, session }: { id: string; session: string }) {
+  const query = useQuery({ queryKey: ['protocol-equipment-name', session, id], queryFn: ({ signal }) => handoverProtocols.equipmentName(id, signal), retry: false, staleTime: 60000 })
+  return <Link to={`/equipment/${id}`}>{query.data || `Equipment ${id.slice(0, 8)}`}</Link>
+}

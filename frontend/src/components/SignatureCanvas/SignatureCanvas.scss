@@ -1,0 +1,60 @@
+// ============================================================================
+// SIGNATURE CANVAS COMPONENT
+// ============================================================================
+
+.signature-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.signature-canvas__label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.signature-canvas__wrapper {
+  position: relative;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #141414;
+  touch-action: none;
+}
+
+.signature-canvas__canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.signature-canvas__hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  opacity: 0.5;
+}
+
+.signature-canvas__actions {
+  display: flex;
+  gap: var(--spacing-3);
+  justify-content: flex-end;
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+
+    .btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}

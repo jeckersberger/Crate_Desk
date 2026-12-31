@@ -1,0 +1,2144 @@
+{
+ "defaults": {
+  "style": {
+   "logo_position": "right",
+   "logo_width": 50,
+   "accent_color": "#005AAA",
+   "font": "dejavu",
+   "font_size": 9.5,
+   "window": "B",
+   "table_header": "filled",
+   "row_lines": true,
+   "row_stripes": false,
+   "blocks": {
+    "bank": "footer_2",
+    "company": "footer_1",
+    "document": "info",
+    "register": "footer_3",
+    "tax": "footer_3",
+    "tax_note": "below_totals"
+   },
+   "footer": []
+  },
+  "documents": {
+   "credit_note": {
+    "style": null,
+    "content": {
+     "columns": [
+      {
+       "key": "position",
+       "label": "Pos.",
+       "width": 6,
+       "visible": true
+      },
+      {
+       "key": "quantity",
+       "label": "Menge",
+       "width": 11,
+       "visible": true
+      },
+      {
+       "key": "unit",
+       "label": "Einheit",
+       "width": 10,
+       "visible": false
+      },
+      {
+       "key": "description",
+       "label": "Artikel",
+       "width": 53,
+       "visible": true
+      },
+      {
+       "key": "duration",
+       "label": "Dauer",
+       "width": 11,
+       "visible": false
+      },
+      {
+       "key": "unit_price",
+       "label": "Einzelpreis",
+       "width": 15,
+       "visible": true
+      },
+      {
+       "key": "discount",
+       "label": "Rabatt",
+       "width": 8,
+       "visible": false
+      },
+      {
+       "key": "vat",
+       "label": "USt.",
+       "width": 7,
+       "visible": false
+      },
+      {
+       "key": "total",
+       "label": "Gesamt",
+       "width": 15,
+       "visible": true
+      }
+     ],
+     "options": {
+      "categories": true,
+      "contact_person": true,
+      "contents": true,
+      "customer_number": false,
+      "delivery_address": false,
+      "folding_marks": true,
+      "item_details": true,
+      "page_numbers": true,
+      "project": true,
+      "rental_period": true,
+      "sender_line": true
+     },
+     "intro": "",
+     "closing": "",
+     "payment_terms": "",
+     "texts": [],
+     "contact": {
+      "mode": "author",
+      "name": "",
+      "phone": "",
+      "email": ""
+     }
+    }
+   },
+   "delivery_note": {
+    "style": null,
+    "content": {
+     "columns": [
+      {
+       "key": "position",
+       "label": "Pos.",
+       "width": 7,
+       "visible": true
+      },
+      {
+       "key": "description",
+       "label": "Artikel",
+       "width": 43,
+       "visible": true
+      },
+      {
+       "key": "serial_number",
+       "label": "Seriennummer",
+       "width": 22,
+       "visible": true
+      },
+      {
+       "key": "quantity",
+       "label": "Menge",
+       "width": 9,
+       "visible": true
+      },
+      {
+       "key": "note",
+       "label": "Bemerkung",
+       "width": 19,
+       "visible": true
+      }
+     ],
+     "options": {
+      "contact_person": true,
+      "customer_number": false,
+      "delivery_address": true,
+      "folding_marks": true,
+      "item_details": true,
+      "page_numbers": true,
+      "project": true,
+      "rental_period": true,
+      "sender_line": true,
+      "signature": true
+     },
+     "intro": "Folgende Geräte übergeben wir Ihnen leihweise:",
+     "closing": "Bitte prüfen Sie die Lieferung bei der Übergabe auf Vollständigkeit und sichtbare Schäden.",
+     "payment_terms": "",
+     "texts": [],
+     "contact": {
+      "mode": "author",
+      "name": "",
+      "phone": "",
+      "email": ""
+     }
+    }
+   },
+   "deposit_receipt": {
+    "style": null,
+    "content": {
+     "columns": [],
+     "options": {
+      "contact_person": true,
+      "customer_number": false,
+      "delivery_address": false,
+      "folding_marks": true,
+      "page_numbers": true,
+      "project": true,
+      "rental_period": true,
+      "sender_line": true,
+      "signature": true
+     },
+     "intro": "",
+     "closing": "",
+     "payment_terms": "",
+     "texts": [],
+     "contact": {
+      "mode": "author",
+      "name": "",
+      "phone": "",
+      "email": ""
+     }
+    }
+   },
+   "dunning": {
+    "style": null,
+    "content": {
+     "columns": [],
+     "options": {
+      "contact_person": true,
+      "customer_number": false,
+      "delivery_address": false,
+      "folding_marks": true,
+      "giro_code": false,
+      "page_numbers": true,
+      "project": false,
+      "rental_period": false,
+      "sender_line": true
+     },
+     "intro": "",
+     "closing": "",
+     "payment_terms": "",
+     "texts": [],
+     "contact": {
+      "mode": "author",
+      "name": "",
+      "phone": "",
+      "email": ""
+     }
+    }
+   },
+   "invoice": {
+    "style": null,
+    "content": {
+     "columns": [
+      {
+       "key": "position",
+       "label": "Pos.",
+       "width": 6,
+       "visible": true
+      },
+      {
+       "key": "quantity",
+       "label": "Menge",
+       "width": 11,
+       "visible": true
+      },
+      {
+       "key": "unit",
+       "label": "Einheit",
+       "width": 10,
+       "visible": false
+      },
+      {
+       "key": "description",
+       "label": "Artikel",
+       "width": 53,
+       "visible": true
+      },
+      {
+       "key": "duration",
+       "label": "Dauer",
+       "width": 11,
+       "visible": false
+      },
+      {
+       "key": "unit_price",
+       "label": "Einzelpreis",
+       "width": 15,
+       "visible": true
+      },
+      {
+       "key": "discount",
+       "label": "Rabatt",
+       "width": 8,
+       "visible": false
+      },
+      {
+       "key": "vat",
+       "label": "USt.",
+       "width": 7,
+       "visible": false
+      },
+      {
+       "key": "total",
+       "label": "Gesamt",
+       "width": 15,
+       "visible": true
+      }
+     ],
+     "options": {
+      "categories": true,
+      "contact_person": true,
+      "contents": true,
+      "customer_number": false,
+      "delivery_address": false,
+      "folding_marks": true,
+      "giro_code": false,
+      "item_details": true,
+      "page_numbers": true,
+      "payment_terms": true,
+      "project": true,
+      "rental_period": true,
+      "sender_line": true
+     },
+     "intro": "",
+     "closing": "",
+     "payment_terms": "",
+     "texts": [],
+     "contact": {
+      "mode": "author",
+      "name": "",
+      "phone": "",
+      "email": ""
+     }
+    }
+   },
+   "order_confirmation": {
+    "style": null,
+    "content": {
+     "columns": [
+      {
+       "key": "position",
+       "label": "Pos.",
+       "width": 6,
+       "visible": true
+      },
+      {
+       "key": "quantity",
+       "label": "Menge",
+       "width": 11,
+       "visible": true
+      },
+      {
+       "key": "unit",
+       "label": "Einheit",
+       "width": 10,
+       "visible": false
+      },
+      {
+       "key": "description",
+       "label": "Artikel",
+       "width": 53,
+       "visible": true
+      },
+      {
+       "key": "duration",
+       "label": "Dauer",
+       "width": 11,
+       "visible": false
+      },
+      {
+       "key": "unit_price",
+       "label": "Einzelpreis",
+       "width": 15,
+       "visible": true
+      },
+      {
+       "key": "discount",
+       "label": "Rabatt",
+       "width": 8,
+       "visible": false
+      },
+      {
+       "key": "vat",
+       "label": "USt.",
+       "width": 7,
+       "visible": false
+      },
+      {
+       "key": "total",
+       "label": "Gesamt",
+       "width": 15,
+       "visible": true
+      }
+     ],
+     "options": {
+      "categories": true,
+      "contact_person": true,
+      "contents": true,
+      "cover_page": true,
+      "customer_number": false,
+      "delivery_address": true,
+      "folding_marks": true,
+      "item_details": true,
+      "page_numbers": true,
+      "payment_terms": true,
+      "project": true,
+      "rental_period": true,
+      "sender_line": true,
+      "signature": false,
+      "weight": true
+     },
+     "intro": "Vielen Dank für Ihren Auftrag. Wir bestätigen Ihnen folgende Leistungen:",
+     "closing": "Wir freuen uns auf die Zusammenarbeit.",
+     "payment_terms": "",
+     "texts": [],
+     "contact": {
+      "mode": "author",
+      "name": "",
+      "phone": "",
+      "email": ""
+     }
+    }
+   },
+   "partial_invoice": {
+    "style": null,
+    "content": {
+     "columns": [
+      {
+       "key": "position",
+       "label": "Pos.",
+       "width": 6,
+       "visible": true
+      },
+      {
+       "key": "quantity",
+       "label": "Menge",
+       "width": 11,
+       "visible": true
+      },
+      {
+       "key": "unit",
+       "label": "Einheit",
+       "width": 10,
+       "visible": false
+      },
+      {
+       "key": "description",
+       "label": "Artikel",
+       "width": 53,
+       "visible": true
+      },
+      {
+       "key": "duration",
+       "label": "Dauer",
+       "width": 11,
+       "visible": false
+      },
+      {
+       "key": "unit_price",
+       "label": "Einzelpreis",
+       "width": 15,
+       "visible": true
+      },
+      {
+       "key": "discount",
+       "label": "Rabatt",
+       "width": 8,
+       "visible": false
+      },
+      {
+       "key": "vat",
+       "label": "USt.",
+       "width": 7,
+       "visible": false
+      },
+      {
+       "key": "total",
+       "label": "Gesamt",
+       "width": 15,
+       "visible": true
+      }
+     ],
+     "options": {
+      "categories": true,
+      "contact_person": true,
+      "contents": true,
+      "customer_number": false,
+      "delivery_address": false,
+      "folding_marks": true,
+      "giro_code": false,
+      "item_details": true,
+      "page_numbers": true,
+      "payment_terms": true,
+      "project": true,
+      "rental_period": true,
+      "sender_line": true
+     },
+     "intro": "",
+     "closing": "",
+     "payment_terms": "",
+     "texts": [],
+     "contact": {
+      "mode": "author",
+      "name": "",
+      "phone": "",
+      "email": ""
+     }
+    }
+   },
+   "quote": {
+    "style": null,
+    "content": {
+     "columns": [
+      {
+       "key": "position",
+       "label": "Pos.",
+       "width": 6,
+       "visible": true
+      },
+      {
+       "key": "quantity",
+       "label": "Menge",
+       "width": 11,
+       "visible": true
+      },
+      {
+       "key": "unit",
+       "label": "Einheit",
+       "width": 10,
+       "visible": false
+      },
+      {
+       "key": "description",
+       "label": "Artikel",
+       "width": 53,
+       "visible": true
+      },
+      {
+       "key": "duration",
+       "label": "Dauer",
+       "width": 11,
+       "visible": false
+      },
+      {
+       "key": "unit_price",
+       "label": "Einzelpreis",
+       "width": 15,
+       "visible": true
+      },
+      {
+       "key": "discount",
+       "label": "Rabatt",
+       "width": 8,
+       "visible": false
+      },
+      {
+       "key": "vat",
+       "label": "USt.",
+       "width": 7,
+       "visible": false
+      },
+      {
+       "key": "total",
+       "label": "Gesamt",
+       "width": 15,
+       "visible": true
+      }
+     ],
+     "options": {
+      "categories": true,
+      "contact_person": true,
+      "contents": true,
+      "cover_page": true,
+      "customer_number": false,
+      "delivery_address": true,
+      "folding_marks": true,
+      "item_details": true,
+      "page_numbers": true,
+      "payment_terms": true,
+      "project": true,
+      "rental_period": true,
+      "sender_line": true,
+      "signature": true,
+      "weight": true
+     },
+     "intro": "",
+     "closing": "",
+     "payment_terms": "",
+     "texts": [],
+     "contact": {
+      "mode": "author",
+      "name": "",
+      "phone": "",
+      "email": ""
+     }
+    }
+   },
+   "return_note": {
+    "style": null,
+    "content": {
+     "columns": [
+      {
+       "key": "position",
+       "label": "Pos.",
+       "width": 7,
+       "visible": true
+      },
+      {
+       "key": "description",
+       "label": "Artikel",
+       "width": 34,
+       "visible": true
+      },
+      {
+       "key": "serial_number",
+       "label": "Seriennummer",
+       "width": 18,
+       "visible": true
+      },
+      {
+       "key": "quantity",
+       "label": "Ausgegeben",
+       "width": 13,
+       "visible": true
+      },
+      {
+       "key": "returned",
+       "label": "Zurück",
+       "width": 9,
+       "visible": true
+      },
+      {
+       "key": "damaged",
+       "label": "Defekt",
+       "width": 9,
+       "visible": true
+      },
+      {
+       "key": "open",
+       "label": "Offen",
+       "width": 8,
+       "visible": true
+      },
+      {
+       "key": "note",
+       "label": "Bemerkung",
+       "width": 15,
+       "visible": false
+      }
+     ],
+     "options": {
+      "contact_person": true,
+      "customer_number": false,
+      "delivery_address": true,
+      "folding_marks": true,
+      "item_details": true,
+      "page_numbers": true,
+      "project": true,
+      "rental_period": true,
+      "sender_line": true,
+      "signature": true
+     },
+     "intro": "Stand der Rückgabe zum Zeitpunkt der Erstellung:",
+     "closing": "",
+     "payment_terms": "",
+     "texts": [],
+     "contact": {
+      "mode": "author",
+      "name": "",
+      "phone": "",
+      "email": ""
+     }
+    }
+   }
+  }
+ },
+ "rules": {
+  "documents": [
+   {
+    "key": "quote",
+    "label": "Angebot",
+    "columns": [
+     {
+      "key": "position",
+      "label": "Pos."
+     },
+     {
+      "key": "quantity",
+      "label": "Menge",
+      "reason": "Ohne diese Angabe ist nicht erkennbar, worum es geht."
+     },
+     {
+      "key": "unit",
+      "label": "Einheit"
+     },
+     {
+      "key": "description",
+      "label": "Artikel",
+      "reason": "Ohne diese Angabe ist nicht erkennbar, worum es geht."
+     },
+     {
+      "key": "duration",
+      "label": "Dauer"
+     },
+     {
+      "key": "unit_price",
+      "label": "Einzelpreis"
+     },
+     {
+      "key": "discount",
+      "label": "Rabatt"
+     },
+     {
+      "key": "vat",
+      "label": "USt."
+     },
+     {
+      "key": "total",
+      "label": "Gesamt"
+     }
+    ],
+    "options": [
+     {
+      "key": "sender_line",
+      "label": "Absenderzeile über der Kundenanschrift",
+      "hint": "Kleine Zeile, die im Fenster des Briefumschlags zu sehen ist."
+     },
+     {
+      "key": "page_numbers",
+      "label": "Seitenzahlen"
+     },
+     {
+      "key": "folding_marks",
+      "label": "Faltmarken am linken Rand"
+     },
+     {
+      "key": "contact_person",
+      "label": "Ansprechpartner",
+      "hint": "Name, Telefon und E-Mail."
+     },
+     {
+      "key": "customer_number",
+      "label": "Kundennummer"
+     },
+     {
+      "key": "project",
+      "label": "Projektname und Projektnummer"
+     },
+     {
+      "key": "rental_period",
+      "label": "Mietzeitraum und Mietdauer",
+      "hint": "Steht einmal oben. An der Position erscheint nur, was davon abweicht."
+     },
+     {
+      "key": "delivery_address",
+      "label": "Lieferanschrift",
+      "hint": "Veranstaltungsort des Projekts, sonst die Lieferanschrift des Kunden."
+     },
+     {
+      "key": "item_details",
+      "label": "Zusatzzeilen der Artikelbeschreibung",
+      "hint": "Ausgeschaltet erscheint nur die erste Zeile."
+     },
+     {
+      "key": "categories",
+      "label": "Mietgeräte nach Kategorie gliedern",
+      "hint": "Zum Beispiel Tontechnik und Licht. Ausgeschaltet stehen alle unter „Mietgeräte“."
+     },
+     {
+      "key": "contents",
+      "label": "Inhalt von Sets"
+     },
+     {
+      "key": "payment_terms",
+      "label": "Zahlungsbedingungen"
+     },
+     {
+      "key": "signature",
+      "label": "Unterschriftszeile"
+     },
+     {
+      "key": "cover_page",
+      "label": "Erste Seite als Anschreiben",
+      "hint": "Mit Lieferadresse, Projekt und Zeitraum. Positionen und Summen folgen ab Seite 2."
+     },
+     {
+      "key": "weight",
+      "label": "Gewicht und Volumen",
+      "hint": "Im Anschreiben, aus den Maßen der Geräte."
+     }
+    ],
+    "always": [
+     {
+      "key": "recipient",
+      "label": "Name und Anschrift des Kunden im Adressfenster",
+      "reason": "Pflichtangabe auf Geschäftsbriefen, bei Rechnungen auch nach § 14 Umsatzsteuergesetz."
+     },
+     {
+      "key": "number",
+      "label": "Belegnummer und Datum",
+      "reason": "Ohne diese Angabe ist nicht erkennbar, worum es geht."
+     },
+     {
+      "key": "totals",
+      "label": "Summen und Umsatzsteuer",
+      "reason": "Der Kunde muss den Endpreis erkennen können."
+     }
+    ]
+   },
+   {
+    "key": "order_confirmation",
+    "label": "Auftragsbestätigung",
+    "columns": [
+     {
+      "key": "position",
+      "label": "Pos."
+     },
+     {
+      "key": "quantity",
+      "label": "Menge",
+      "reason": "Ohne diese Angabe ist nicht erkennbar, worum es geht."
+     },
+     {
+      "key": "unit",
+      "label": "Einheit"
+     },
+     {
+      "key": "description",
+      "label": "Artikel",
+      "reason": "Ohne diese Angabe ist nicht erkennbar, worum es geht."
+     },
+     {
+      "key": "duration",
+      "label": "Dauer"
+     },
+     {
+      "key": "unit_price",
+      "label": "Einzelpreis"
+     },
+     {
+      "key": "discount",
+      "label": "Rabatt"
+     },
+     {
+      "key": "vat",
+      "label": "USt."
+     },
+     {
+      "key": "total",
+      "label": "Gesamt"
+     }
+    ],
+    "options": [
+     {
+      "key": "sender_line",
+      "label": "Absenderzeile über der Kundenanschrift",
+      "hint": "Kleine Zeile, die im Fenster des Briefumschlags zu sehen ist."
+     },
+     {
+      "key": "page_numbers",
+      "label": "Seitenzahlen"
+     },
+     {
+      "key": "folding_marks",
+      "label": "Faltmarken am linken Rand"
+     },
+     {
+      "key": "contact_person",
+      "label": "Ansprechpartner",
+      "hint": "Name, Telefon und E-Mail."
+     },
+     {
+      "key": "customer_number",
+      "label": "Kundennummer"
+     },
+     {
+      "key": "project",
+      "label": "Projektname und Projektnummer"
+     },
+     {
+      "key": "rental_period",
+      "label": "Mietzeitraum und Mietdauer",
+      "hint": "Steht einmal oben. An der Position erscheint nur, was davon abweicht."
+     },
+     {
+      "key": "delivery_address",
+      "label": "Lieferanschrift",
+      "hint": "Veranstaltungsort des Projekts, sonst die Lieferanschrift des Kunden."
+     },
+     {
+      "key": "item_details",
+      "label": "Zusatzzeilen der Artikelbeschreibung",
+      "hint": "Ausgeschaltet erscheint nur die erste Zeile."
+     },
+     {
+      "key": "categories",
+      "label": "Mietgeräte nach Kategorie gliedern",
+      "hint": "Zum Beispiel Tontechnik und Licht. Ausgeschaltet stehen alle unter „Mietgeräte“."
+     },
+     {
+      "key": "contents",
+      "label": "Inhalt von Sets"
+     },
+     {
+      "key": "payment_terms",
+      "label": "Zahlungsbedingungen"
+     },
+     {
+      "key": "signature",
+      "label": "Unterschriftszeile"
+     },
+     {
+      "key": "cover_page",
+      "label": "Erste Seite als Anschreiben",
+      "hint": "Mit Lieferadresse, Projekt und Zeitraum. Positionen und Summen folgen ab Seite 2."
+     },
+     {
+      "key": "weight",
+      "label": "Gewicht und Volumen",
+      "hint": "Im Anschreiben, aus den Maßen der Geräte."
+     }
+    ],
+    "always": [
+     {
+      "key": "recipient",
+      "label": "Name und Anschrift des Kunden im Adressfenster",
+      "reason": "Pflichtangabe auf Geschäftsbriefen, bei Rechnungen auch nach § 14 Umsatzsteuergesetz."
+     },
+     {
+      "key": "number",
+      "label": "Belegnummer und Datum",
+      "reason": "Ohne diese Angabe ist nicht erkennbar, worum es geht."
+     },
+     {
+      "key": "totals",
+      "label": "Summen und Umsatzsteuer",
+      "reason": "Der Kunde muss den Endpreis erkennen können."
+     }
+    ]
+   },
+   {
+    "key": "invoice",
+    "label": "Rechnung",
+    "columns": [
+     {
+      "key": "position",
+      "label": "Pos."
+     },
+     {
+      "key": "quantity",
+      "label": "Menge",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "unit",
+      "label": "Einheit"
+     },
+     {
+      "key": "description",
+      "label": "Artikel",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "duration",
+      "label": "Dauer"
+     },
+     {
+      "key": "unit_price",
+      "label": "Einzelpreis"
+     },
+     {
+      "key": "discount",
+      "label": "Rabatt"
+     },
+     {
+      "key": "vat",
+      "label": "USt."
+     },
+     {
+      "key": "total",
+      "label": "Gesamt",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     }
+    ],
+    "options": [
+     {
+      "key": "sender_line",
+      "label": "Absenderzeile über der Kundenanschrift",
+      "hint": "Kleine Zeile, die im Fenster des Briefumschlags zu sehen ist."
+     },
+     {
+      "key": "page_numbers",
+      "label": "Seitenzahlen"
+     },
+     {
+      "key": "folding_marks",
+      "label": "Faltmarken am linken Rand"
+     },
+     {
+      "key": "contact_person",
+      "label": "Ansprechpartner",
+      "hint": "Name, Telefon und E-Mail."
+     },
+     {
+      "key": "customer_number",
+      "label": "Kundennummer"
+     },
+     {
+      "key": "project",
+      "label": "Projektname und Projektnummer"
+     },
+     {
+      "key": "rental_period",
+      "label": "Mietzeitraum und Mietdauer",
+      "hint": "Steht einmal oben. An der Position erscheint nur, was davon abweicht."
+     },
+     {
+      "key": "delivery_address",
+      "label": "Lieferanschrift",
+      "hint": "Veranstaltungsort des Projekts, sonst die Lieferanschrift des Kunden."
+     },
+     {
+      "key": "item_details",
+      "label": "Zusatzzeilen der Artikelbeschreibung",
+      "hint": "Ausgeschaltet erscheint nur die erste Zeile."
+     },
+     {
+      "key": "categories",
+      "label": "Mietgeräte nach Kategorie gliedern",
+      "hint": "Zum Beispiel Tontechnik und Licht. Ausgeschaltet stehen alle unter „Mietgeräte“."
+     },
+     {
+      "key": "contents",
+      "label": "Inhalt von Sets"
+     },
+     {
+      "key": "payment_terms",
+      "label": "Zahlungsbedingungen"
+     },
+     {
+      "key": "giro_code",
+      "label": "GiroCode zum Bezahlen",
+      "hint": "Der Kunde scannt den Code mit seiner Banking-App. Dafür muss Ihre IBAN hinterlegt sein."
+     }
+    ],
+    "always": [
+     {
+      "key": "recipient",
+      "label": "Name und Anschrift des Kunden im Adressfenster",
+      "reason": "Pflichtangabe auf Geschäftsbriefen, bei Rechnungen auch nach § 14 Umsatzsteuergesetz."
+     },
+     {
+      "key": "number",
+      "label": "Rechnungsnummer und Rechnungsdatum",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "performance",
+      "label": "Leistungsdatum",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "totals",
+      "label": "Nettobetrag, Steuersätze, Steuerbeträge und Gesamtbetrag",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "discount",
+      "label": "Vereinbarte Rabatte",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz). Ohne eigene Spalte steht der Rabatt unter dem Artikel."
+     }
+    ]
+   },
+   {
+    "key": "partial_invoice",
+    "label": "Teil- und Abschlagsrechnung",
+    "columns": [
+     {
+      "key": "position",
+      "label": "Pos."
+     },
+     {
+      "key": "quantity",
+      "label": "Menge",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "unit",
+      "label": "Einheit"
+     },
+     {
+      "key": "description",
+      "label": "Artikel",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "duration",
+      "label": "Dauer"
+     },
+     {
+      "key": "unit_price",
+      "label": "Einzelpreis"
+     },
+     {
+      "key": "discount",
+      "label": "Rabatt"
+     },
+     {
+      "key": "vat",
+      "label": "USt."
+     },
+     {
+      "key": "total",
+      "label": "Gesamt",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     }
+    ],
+    "options": [
+     {
+      "key": "sender_line",
+      "label": "Absenderzeile über der Kundenanschrift",
+      "hint": "Kleine Zeile, die im Fenster des Briefumschlags zu sehen ist."
+     },
+     {
+      "key": "page_numbers",
+      "label": "Seitenzahlen"
+     },
+     {
+      "key": "folding_marks",
+      "label": "Faltmarken am linken Rand"
+     },
+     {
+      "key": "contact_person",
+      "label": "Ansprechpartner",
+      "hint": "Name, Telefon und E-Mail."
+     },
+     {
+      "key": "customer_number",
+      "label": "Kundennummer"
+     },
+     {
+      "key": "project",
+      "label": "Projektname und Projektnummer"
+     },
+     {
+      "key": "rental_period",
+      "label": "Mietzeitraum und Mietdauer",
+      "hint": "Steht einmal oben. An der Position erscheint nur, was davon abweicht."
+     },
+     {
+      "key": "delivery_address",
+      "label": "Lieferanschrift",
+      "hint": "Veranstaltungsort des Projekts, sonst die Lieferanschrift des Kunden."
+     },
+     {
+      "key": "item_details",
+      "label": "Zusatzzeilen der Artikelbeschreibung",
+      "hint": "Ausgeschaltet erscheint nur die erste Zeile."
+     },
+     {
+      "key": "categories",
+      "label": "Mietgeräte nach Kategorie gliedern",
+      "hint": "Zum Beispiel Tontechnik und Licht. Ausgeschaltet stehen alle unter „Mietgeräte“."
+     },
+     {
+      "key": "contents",
+      "label": "Inhalt von Sets"
+     },
+     {
+      "key": "payment_terms",
+      "label": "Zahlungsbedingungen"
+     },
+     {
+      "key": "giro_code",
+      "label": "GiroCode zum Bezahlen",
+      "hint": "Der Kunde scannt den Code mit seiner Banking-App. Dafür muss Ihre IBAN hinterlegt sein."
+     }
+    ],
+    "always": [
+     {
+      "key": "recipient",
+      "label": "Name und Anschrift des Kunden im Adressfenster",
+      "reason": "Pflichtangabe auf Geschäftsbriefen, bei Rechnungen auch nach § 14 Umsatzsteuergesetz."
+     },
+     {
+      "key": "number",
+      "label": "Rechnungsnummer und Rechnungsdatum",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "performance",
+      "label": "Leistungsdatum",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "totals",
+      "label": "Nettobetrag, Steuersätze, Steuerbeträge und Gesamtbetrag",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "discount",
+      "label": "Vereinbarte Rabatte",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz). Ohne eigene Spalte steht der Rabatt unter dem Artikel."
+     }
+    ]
+   },
+   {
+    "key": "credit_note",
+    "label": "Gutschrift und Storno",
+    "columns": [
+     {
+      "key": "position",
+      "label": "Pos."
+     },
+     {
+      "key": "quantity",
+      "label": "Menge",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "unit",
+      "label": "Einheit"
+     },
+     {
+      "key": "description",
+      "label": "Artikel",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "duration",
+      "label": "Dauer"
+     },
+     {
+      "key": "unit_price",
+      "label": "Einzelpreis"
+     },
+     {
+      "key": "discount",
+      "label": "Rabatt"
+     },
+     {
+      "key": "vat",
+      "label": "USt."
+     },
+     {
+      "key": "total",
+      "label": "Gesamt",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     }
+    ],
+    "options": [
+     {
+      "key": "sender_line",
+      "label": "Absenderzeile über der Kundenanschrift",
+      "hint": "Kleine Zeile, die im Fenster des Briefumschlags zu sehen ist."
+     },
+     {
+      "key": "page_numbers",
+      "label": "Seitenzahlen"
+     },
+     {
+      "key": "folding_marks",
+      "label": "Faltmarken am linken Rand"
+     },
+     {
+      "key": "contact_person",
+      "label": "Ansprechpartner",
+      "hint": "Name, Telefon und E-Mail."
+     },
+     {
+      "key": "customer_number",
+      "label": "Kundennummer"
+     },
+     {
+      "key": "project",
+      "label": "Projektname und Projektnummer"
+     },
+     {
+      "key": "rental_period",
+      "label": "Mietzeitraum und Mietdauer",
+      "hint": "Steht einmal oben. An der Position erscheint nur, was davon abweicht."
+     },
+     {
+      "key": "delivery_address",
+      "label": "Lieferanschrift",
+      "hint": "Veranstaltungsort des Projekts, sonst die Lieferanschrift des Kunden."
+     },
+     {
+      "key": "item_details",
+      "label": "Zusatzzeilen der Artikelbeschreibung",
+      "hint": "Ausgeschaltet erscheint nur die erste Zeile."
+     },
+     {
+      "key": "categories",
+      "label": "Mietgeräte nach Kategorie gliedern",
+      "hint": "Zum Beispiel Tontechnik und Licht. Ausgeschaltet stehen alle unter „Mietgeräte“."
+     },
+     {
+      "key": "contents",
+      "label": "Inhalt von Sets"
+     }
+    ],
+    "always": [
+     {
+      "key": "recipient",
+      "label": "Name und Anschrift des Kunden im Adressfenster",
+      "reason": "Pflichtangabe auf Geschäftsbriefen, bei Rechnungen auch nach § 14 Umsatzsteuergesetz."
+     },
+     {
+      "key": "number",
+      "label": "Rechnungsnummer und Rechnungsdatum",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "performance",
+      "label": "Leistungsdatum",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "totals",
+      "label": "Nettobetrag, Steuersätze, Steuerbeträge und Gesamtbetrag",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz)."
+     },
+     {
+      "key": "discount",
+      "label": "Vereinbarte Rabatte",
+      "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz). Ohne eigene Spalte steht der Rabatt unter dem Artikel."
+     },
+     {
+      "key": "original",
+      "label": "Nummer der stornierten Rechnung",
+      "reason": "Eine Korrektur muss sich eindeutig auf die ursprüngliche Rechnung beziehen."
+     }
+    ]
+   },
+   {
+    "key": "dunning",
+    "label": "Mahnung",
+    "columns": [],
+    "options": [
+     {
+      "key": "sender_line",
+      "label": "Absenderzeile über der Kundenanschrift",
+      "hint": "Kleine Zeile, die im Fenster des Briefumschlags zu sehen ist."
+     },
+     {
+      "key": "page_numbers",
+      "label": "Seitenzahlen"
+     },
+     {
+      "key": "folding_marks",
+      "label": "Faltmarken am linken Rand"
+     },
+     {
+      "key": "contact_person",
+      "label": "Ansprechpartner",
+      "hint": "Name, Telefon und E-Mail."
+     },
+     {
+      "key": "customer_number",
+      "label": "Kundennummer"
+     },
+     {
+      "key": "project",
+      "label": "Projektname und Projektnummer"
+     },
+     {
+      "key": "rental_period",
+      "label": "Mietzeitraum und Mietdauer",
+      "hint": "Steht einmal oben. An der Position erscheint nur, was davon abweicht."
+     },
+     {
+      "key": "delivery_address",
+      "label": "Lieferanschrift",
+      "hint": "Veranstaltungsort des Projekts, sonst die Lieferanschrift des Kunden."
+     },
+     {
+      "key": "giro_code",
+      "label": "GiroCode zum Bezahlen",
+      "hint": "Der Kunde scannt den Code mit seiner Banking-App. Dafür muss Ihre IBAN hinterlegt sein."
+     }
+    ],
+    "always": [
+     {
+      "key": "recipient",
+      "label": "Name und Anschrift des Kunden im Adressfenster",
+      "reason": "Pflichtangabe auf Geschäftsbriefen, bei Rechnungen auch nach § 14 Umsatzsteuergesetz."
+     },
+     {
+      "key": "demand",
+      "label": "Rechnungsnummer, offener Betrag, Mahngebühr und Frist",
+      "reason": "Ohne diese Angaben ist die Mahnung unwirksam oder nicht nachvollziehbar."
+     }
+    ]
+   },
+   {
+    "key": "delivery_note",
+    "label": "Lieferschein",
+    "columns": [
+     {
+      "key": "position",
+      "label": "Pos."
+     },
+     {
+      "key": "description",
+      "label": "Artikel",
+      "reason": "Ohne diese Angabe ist nicht erkennbar, worum es geht."
+     },
+     {
+      "key": "serial_number",
+      "label": "Seriennummer"
+     },
+     {
+      "key": "quantity",
+      "label": "Menge",
+      "reason": "Ohne diese Angabe ist nicht erkennbar, worum es geht."
+     },
+     {
+      "key": "note",
+      "label": "Bemerkung"
+     }
+    ],
+    "options": [
+     {
+      "key": "sender_line",
+      "label": "Absenderzeile über der Kundenanschrift",
+      "hint": "Kleine Zeile, die im Fenster des Briefumschlags zu sehen ist."
+     },
+     {
+      "key": "page_numbers",
+      "label": "Seitenzahlen"
+     },
+     {
+      "key": "folding_marks",
+      "label": "Faltmarken am linken Rand"
+     },
+     {
+      "key": "contact_person",
+      "label": "Ansprechpartner",
+      "hint": "Name, Telefon und E-Mail."
+     },
+     {
+      "key": "customer_number",
+      "label": "Kundennummer"
+     },
+     {
+      "key": "project",
+      "label": "Projektname und Projektnummer"
+     },
+     {
+      "key": "rental_period",
+      "label": "Mietzeitraum und Mietdauer",
+      "hint": "Steht einmal oben. An der Position erscheint nur, was davon abweicht."
+     },
+     {
+      "key": "delivery_address",
+      "label": "Lieferanschrift",
+      "hint": "Veranstaltungsort des Projekts, sonst die Lieferanschrift des Kunden."
+     },
+     {
+      "key": "item_details",
+      "label": "Zusatzzeilen der Artikelbeschreibung",
+      "hint": "Ausgeschaltet erscheint nur die erste Zeile."
+     },
+     {
+      "key": "signature",
+      "label": "Unterschriftszeile"
+     }
+    ],
+    "always": [
+     {
+      "key": "recipient",
+      "label": "Name und Anschrift des Kunden im Adressfenster",
+      "reason": "Pflichtangabe auf Geschäftsbriefen, bei Rechnungen auch nach § 14 Umsatzsteuergesetz."
+     },
+     {
+      "key": "number",
+      "label": "Belegnummer und Datum",
+      "reason": "Ohne diese Angabe ist nicht erkennbar, worum es geht."
+     }
+    ]
+   },
+   {
+    "key": "return_note",
+    "label": "Rückgabeschein",
+    "columns": [
+     {
+      "key": "position",
+      "label": "Pos."
+     },
+     {
+      "key": "description",
+      "label": "Artikel",
+      "reason": "Ohne diese Angabe ist nicht erkennbar, worum es geht."
+     },
+     {
+      "key": "serial_number",
+      "label": "Seriennummer"
+     },
+     {
+      "key": "quantity",
+      "label": "Menge",
+      "reason": "Ohne diese Angabe ist nicht erkennbar, worum es geht."
+     },
+     {
+      "key": "returned",
+      "label": "Zurück"
+     },
+     {
+      "key": "damaged",
+      "label": "Defekt"
+     },
+     {
+      "key": "open",
+      "label": "Offen"
+     },
+     {
+      "key": "note",
+      "label": "Bemerkung"
+     }
+    ],
+    "options": [
+     {
+      "key": "sender_line",
+      "label": "Absenderzeile über der Kundenanschrift",
+      "hint": "Kleine Zeile, die im Fenster des Briefumschlags zu sehen ist."
+     },
+     {
+      "key": "page_numbers",
+      "label": "Seitenzahlen"
+     },
+     {
+      "key": "folding_marks",
+      "label": "Faltmarken am linken Rand"
+     },
+     {
+      "key": "contact_person",
+      "label": "Ansprechpartner",
+      "hint": "Name, Telefon und E-Mail."
+     },
+     {
+      "key": "customer_number",
+      "label": "Kundennummer"
+     },
+     {
+      "key": "project",
+      "label": "Projektname und Projektnummer"
+     },
+     {
+      "key": "rental_period",
+      "label": "Mietzeitraum und Mietdauer",
+      "hint": "Steht einmal oben. An der Position erscheint nur, was davon abweicht."
+     },
+     {
+      "key": "delivery_address",
+      "label": "Lieferanschrift",
+      "hint": "Veranstaltungsort des Projekts, sonst die Lieferanschrift des Kunden."
+     },
+     {
+      "key": "item_details",
+      "label": "Zusatzzeilen der Artikelbeschreibung",
+      "hint": "Ausgeschaltet erscheint nur die erste Zeile."
+     },
+     {
+      "key": "signature",
+      "label": "Unterschriftszeile"
+     }
+    ],
+    "always": [
+     {
+      "key": "recipient",
+      "label": "Name und Anschrift des Kunden im Adressfenster",
+      "reason": "Pflichtangabe auf Geschäftsbriefen, bei Rechnungen auch nach § 14 Umsatzsteuergesetz."
+     },
+     {
+      "key": "number",
+      "label": "Belegnummer und Datum",
+      "reason": "Ohne diese Angabe ist nicht erkennbar, worum es geht."
+     }
+    ]
+   },
+   {
+    "key": "deposit_receipt",
+    "label": "Kautionsquittung",
+    "columns": [],
+    "options": [
+     {
+      "key": "sender_line",
+      "label": "Absenderzeile über der Kundenanschrift",
+      "hint": "Kleine Zeile, die im Fenster des Briefumschlags zu sehen ist."
+     },
+     {
+      "key": "page_numbers",
+      "label": "Seitenzahlen"
+     },
+     {
+      "key": "folding_marks",
+      "label": "Faltmarken am linken Rand"
+     },
+     {
+      "key": "contact_person",
+      "label": "Ansprechpartner",
+      "hint": "Name, Telefon und E-Mail."
+     },
+     {
+      "key": "customer_number",
+      "label": "Kundennummer"
+     },
+     {
+      "key": "project",
+      "label": "Projektname und Projektnummer"
+     },
+     {
+      "key": "rental_period",
+      "label": "Mietzeitraum und Mietdauer",
+      "hint": "Steht einmal oben. An der Position erscheint nur, was davon abweicht."
+     },
+     {
+      "key": "delivery_address",
+      "label": "Lieferanschrift",
+      "hint": "Veranstaltungsort des Projekts, sonst die Lieferanschrift des Kunden."
+     },
+     {
+      "key": "signature",
+      "label": "Unterschriftszeile"
+     }
+    ],
+    "always": [
+     {
+      "key": "recipient",
+      "label": "Name und Anschrift des Kunden im Adressfenster",
+      "reason": "Pflichtangabe auf Geschäftsbriefen, bei Rechnungen auch nach § 14 Umsatzsteuergesetz."
+     },
+     {
+      "key": "demand",
+      "label": "Belegnummer, Beträge und Stand der Kaution",
+      "reason": "Ohne diese Angabe ist nicht erkennbar, worum es geht."
+     }
+    ]
+   }
+  ],
+  "blocks": [
+   {
+    "key": "company",
+    "label": "Firmenname und Anschrift",
+    "reason": "Pflichtangabe auf Geschäftsbriefen, bei Rechnungen auch nach § 14 Umsatzsteuergesetz.",
+    "slots": [
+     "header_left",
+     "header_center",
+     "header_right",
+     "info",
+     "footer_1",
+     "footer_2",
+     "footer_3",
+     "footer_4"
+    ]
+   },
+   {
+    "key": "document",
+    "label": "Belegnummer, Datum und Zeitraum",
+    "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz).",
+    "slots": [
+     "info",
+     "below_title",
+     "header_left",
+     "header_center",
+     "header_right"
+    ]
+   },
+   {
+    "key": "tax",
+    "label": "Steuernummer und USt-IdNr.",
+    "reason": "Pflichtangabe auf Rechnungen (§ 14 Umsatzsteuergesetz).",
+    "slots": [
+     "header_left",
+     "header_center",
+     "header_right",
+     "info",
+     "below_totals",
+     "footer_1",
+     "footer_2",
+     "footer_3",
+     "footer_4"
+    ]
+   },
+   {
+    "key": "register",
+    "label": "Handelsregister und Geschäftsführung",
+    "reason": "Pflichtangabe auf Geschäftsbriefen eingetragener Firmen.",
+    "slots": [
+     "header_left",
+     "header_center",
+     "header_right",
+     "info",
+     "below_totals",
+     "footer_1",
+     "footer_2",
+     "footer_3",
+     "footer_4"
+    ]
+   },
+   {
+    "key": "bank",
+    "label": "Bankverbindung",
+    "reason": "Ohne Bankverbindung kann der Kunde nicht überweisen.",
+    "slots": [
+     "info",
+     "below_totals",
+     "footer_1",
+     "footer_2",
+     "footer_3",
+     "footer_4"
+    ]
+   },
+   {
+    "key": "tax_note",
+    "label": "Hinweis nach § 19 oder Steuerschuld des Kunden",
+    "reason": "Der Hinweis auf § 19 oder auf die Steuerschuld des Kunden ist gesetzlich vorgeschrieben, sobald er zutrifft.",
+    "slots": [
+     "below_totals",
+     "below_title",
+     "footer_1",
+     "footer_2",
+     "footer_3",
+     "footer_4"
+    ]
+   }
+  ],
+  "slots": [
+   {
+    "key": "header_left",
+    "label": "Kopf links"
+   },
+   {
+    "key": "header_center",
+    "label": "Kopf Mitte"
+   },
+   {
+    "key": "header_right",
+    "label": "Kopf rechts"
+   },
+   {
+    "key": "info",
+    "label": "Neben der Kundenanschrift"
+   },
+   {
+    "key": "below_title",
+    "label": "Unter der Überschrift"
+   },
+   {
+    "key": "below_totals",
+    "label": "Unter den Summen"
+   },
+   {
+    "key": "footer_1",
+    "label": "Fußzeile, Spalte 1"
+   },
+   {
+    "key": "footer_2",
+    "label": "Fußzeile, Spalte 2"
+   },
+   {
+    "key": "footer_3",
+    "label": "Fußzeile, Spalte 3"
+   },
+   {
+    "key": "footer_4",
+    "label": "Fußzeile, Spalte 4"
+   }
+  ],
+  "fonts": [
+   {
+    "key": "dejavu",
+    "label": "DejaVu Sans (schmal, gut lesbar)"
+   },
+   {
+    "key": "liberation-sans",
+    "label": "Liberation Sans (ähnlich Arial)"
+   },
+   {
+    "key": "carlito",
+    "label": "Carlito (ähnlich Calibri)"
+   },
+   {
+    "key": "liberation-serif",
+    "label": "Liberation Serif (ähnlich Times)"
+   }
+  ],
+  "placeholders": [
+   {
+    "key": "firma",
+    "label": "Name Ihrer Firma"
+   },
+   {
+    "key": "strasse",
+    "label": "Straße Ihrer Firma"
+   },
+   {
+    "key": "plz",
+    "label": "Postleitzahl Ihrer Firma"
+   },
+   {
+    "key": "ort",
+    "label": "Ort Ihrer Firma"
+   },
+   {
+    "key": "telefon",
+    "label": "Telefon Ihrer Firma"
+   },
+   {
+    "key": "email",
+    "label": "E-Mail Ihrer Firma"
+   },
+   {
+    "key": "steuernummer",
+    "label": "Ihre Steuernummer"
+   },
+   {
+    "key": "ustid",
+    "label": "Ihre USt-IdNr."
+   },
+   {
+    "key": "handelsregister",
+    "label": "Handelsregister"
+   },
+   {
+    "key": "geschaeftsfuehrung",
+    "label": "Geschäftsführung"
+   },
+   {
+    "key": "kontoinhaber",
+    "label": "Kontoinhaber"
+   },
+   {
+    "key": "iban",
+    "label": "IBAN"
+   },
+   {
+    "key": "bic",
+    "label": "BIC"
+   },
+   {
+    "key": "bank",
+    "label": "Name der Bank"
+   },
+   {
+    "key": "belegnummer",
+    "label": "Nummer dieses Belegs"
+   },
+   {
+    "key": "rechnungsnummer",
+    "label": "Rechnungsnummer"
+   },
+   {
+    "key": "angebotsnummer",
+    "label": "Angebotsnummer"
+   },
+   {
+    "key": "datum",
+    "label": "Belegdatum"
+   },
+   {
+    "key": "leistungsdatum",
+    "label": "Leistungsdatum"
+   },
+   {
+    "key": "faellig",
+    "label": "Fällig bis"
+   },
+   {
+    "key": "gueltig_bis",
+    "label": "Gültig bis"
+   },
+   {
+    "key": "betrag",
+    "label": "Gesamtbetrag"
+   },
+   {
+    "key": "kunde",
+    "label": "Name des Kunden"
+   },
+   {
+    "key": "kundennummer",
+    "label": "Kundennummer"
+   },
+   {
+    "key": "projekt",
+    "label": "Projektname"
+   },
+   {
+    "key": "projektnummer",
+    "label": "Projektnummer"
+   },
+   {
+    "key": "mietbeginn",
+    "label": "Beginn der Miete"
+   },
+   {
+    "key": "mietende",
+    "label": "Ende der Miete"
+   },
+   {
+    "key": "ansprechpartner",
+    "label": "Ansprechpartner"
+   }
+  ],
+  "positions": [
+   {
+    "key": "before_items",
+    "label": "Vor den Positionen"
+   },
+   {
+    "key": "after_totals",
+    "label": "Nach den Summen"
+   },
+   {
+    "key": "before_footer",
+    "label": "Unten auf der letzten Seite"
+   },
+   {
+    "key": "last_page",
+    "label": "Auf einer eigenen letzten Seite"
+   }
+  ],
+  "languages": [
+   {
+    "key": "de",
+    "label": "Deutsch"
+   },
+   {
+    "key": "en",
+    "label": "English"
+   }
+  ],
+  "wording": {
+   "en": {
+    "%s %s vom %s": "%s %s dated %s",
+    "%s (%s %s, Anteil %d %%)": "%s (%s %s, share %d%%)",
+    "%s bis %s": "%s to %s",
+    "%s vom %s": "%s dated %s",
+    "%s zu Rechnung": "%s for invoice",
+    "1 × Stativ\n1 × Netzkabel 10 m": "1 × stand\n1 × power cable 10 m",
+    "1. Mahnung": "First overdue notice",
+    "2. Mahnung": "Second overdue notice",
+    "3. Mahnung": "Third overdue notice",
+    "Abrechnung einer Kaution": "Deposit statement",
+    "Abschlagsrechnung": "Advance payment invoice",
+    "Aktivlautsprecher 12 Zoll": "Active speaker 12 inch",
+    "Allgemeine Geschäftsbedingungen": "General terms and conditions",
+    "Angebot": "Quote",
+    "Angebot ansehen": "View quote",
+    "Angebot vom": "Quote dated",
+    "Angebotsnummer": "Quote number",
+    "Angenommen: Datum, Unterschrift": "Accepted: date, signature",
+    "Ansprechpartner": "Contact",
+    "Artikel": "Item",
+    "Auftrag erteilt:": "Order placed:",
+    "Auftragsbestätigung": "Order confirmation",
+    "Ausgegeben": "Issued",
+    "BIC": "BIC",
+    "Bank": "Bank",
+    "Bar": "Cash",
+    "Bedienungsanleitung, gedruckt": "User manual, printed",
+    "Bei Fragen stehen wir Ihnen gerne zur Verfügung.": "Please get in touch if you have any questions.",
+    "Bei Zahlung bis %s gewähren wir %s Skonto: Abzug %s, Zahlbetrag %s.": "If paid by %s, we grant a cash discount of %s: deduction %s, amount payable %s.",
+    "Bei Zahlung innerhalb von %d Tagen nach Rechnungsdatum gewähren wir %s Skonto.": "If paid within %d days of the invoice date, we grant a cash discount of %s.",
+    "Beispiel für eine Stornierung": "Example of a cancellation",
+    "Belegnummer": "Document number",
+    "Bemerkung": "Note",
+    "Bereits berechnet und abgezogen:": "Already invoiced and deducted:",
+    "Bereits gezahlt": "Already paid",
+    "Bis": "Until",
+    "Bitte geben Sie bei der Überweisung die Rechnungsnummer an.": "Please quote the invoice number with your payment.",
+    "Bitte prüfen Sie die Lieferung bei der Übergabe auf Vollständigkeit und sichtbare Schäden.": "Please check the delivery for completeness and visible damage on handover.",
+    "Bitte zahlen Sie den %s bis zum %s in bar.": "%s payable in cash by %s.",
+    "Bitte zahlen Sie den %s bis zum %s über den vereinbarten Online-Zahlungsdienst unter Angabe der Rechnungsnummer.": "%s payable by %s through the agreed online payment service, quoting the invoice number.",
+    "Bitte überweisen Sie den %s bis zum %s unter Angabe der Rechnungsnummer.": "%s payable by bank transfer by %s, quoting the invoice number.",
+    "Buchungsdatum": "Booking date",
+    "Das Angebot finden Sie auch als PDF im Anhang.": "The quote is also attached as a PDF.",
+    "Das Dokument finden Sie als E-Rechnung (ZUGFeRD, PDF mit eingebetteten Rechnungsdaten) im Anhang.": "The document is attached as an e-invoice (ZUGFeRD, a PDF with embedded invoice data).",
+    "Das Dokument finden Sie als PDF im Anhang.": "The document is attached as a PDF.",
+    "Datum": "Date",
+    "Dauer": "Duration",
+    "Dauer: %s": "Duration: %s",
+    "Defekt": "Damaged",
+    "Der %s wird zum %s verrechnet.": "%s to be offset on %s.",
+    "Der Gesamtbetrag wird Ihnen gutgeschrieben.": "The total amount will be credited to you.",
+    "Die Abschläge waren höher als die Leistung. Der Unterschied wird Ihnen gutgeschrieben.": "The advance payments exceeded the final amount. The difference will be credited to you.",
+    "Die Auftragsbestätigung finden Sie als PDF im Anhang.": "The order confirmation is attached as a PDF.",
+    "Die Kaution ist eine Sicherheit und kein Entgelt. Dieser Beleg ist keine Rechnung.": "The deposit is a security and not a payment for services. This document is not an invoice.",
+    "Die Leistung ist im Inland nicht steuerbar (§ 3a Abs. 2 UStG).": "Service not subject to German VAT (§ 3a (2) UStG, German VAT Act).",
+    "Die Leistung ist im Inland nicht steuerbar.": "Service not subject to German VAT.",
+    "Die Leistung ist mit den genannten Abschlägen vollständig berechnet. Es bleibt kein Restbetrag.": "The advance payments listed cover the full amount. Nothing remains to be paid.",
+    "Die Zahlung ist sofort nach Erhalt der Rechnung fällig.": "Payment is due immediately on receipt of the invoice.",
+    "Dies ist keine Rechnung im Sinne des Umsatzsteuergesetzes und keine Zahlungsaufforderung.": "This is not an invoice for VAT purposes and not a request for payment.",
+    "Digitalmischpult, 32 Kanäle": "Digital mixing console, 32 channels",
+    "E-Mail": "Email",
+    "ENTWURF - %s": "DRAFT - %s",
+    "Einbehalten": "Retained",
+    "Einheit": "Unit",
+    "Einzelpreis": "Unit price",
+    "Erhalten: Ort, Datum, Unterschrift": "Received: place, date, signature",
+    "Erhalten: Ort, Datum, Unterschrift des Kunden": "Received: place, date, customer signature",
+    "Falls die Schaltfläche nicht funktioniert:": "If the button does not work:",
+    "Folgende Geräte übergeben wir Ihnen leihweise:": "We are handing over the following equipment on hire:",
+    "Fällig bis": "Due by",
+    "Fällig seit": "Due since",
+    "Gemäß Angebot %s vom %s": "As per quote %s dated %s",
+    "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.": "No VAT is charged under the small business scheme (§ 19 UStG, German VAT Act). Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.",
+    "Gerne unterbreiten wir Ihnen folgendes Angebot:": "We are pleased to offer you the following:",
+    "Gesamt": "Total",
+    "Gesamtbetrag": "Total amount",
+    "Gesamtbetrag der Leistung": "Total for all services",
+    "Gesamtrabatt %s": "Total discount %s",
+    "Geschäftsführung": "Managing director",
+    "Gewebeband, schwarz": "Gaffer tape, black",
+    "Gewicht": "Weight",
+    "GiroCode: mit Banking-App zahlen": "GiroCode: pay with your banking app",
+    "Griff locker": "Handle loose",
+    "Grund: %s": "Reason: %s",
+    "Guten Tag %s,": "Dear %s,",
+    "Gutgeschrieben": "Credited",
+    "Gutschrift": "Credit note",
+    "Gutschrift zu Rechnung": "Credits invoice",
+    "Gültig bis": "Valid until",
+    "IBAN": "IBAN",
+    "Ihre Bestellnummer": "Your order number",
+    "Ihre Referenz": "Your reference",
+    "Im Anhang finden Sie die E-Rechnung als XML-Datei (XRechnung) und eine Lesefassung als PDF. Maßgeblich ist die XML-Datei.": "Attached are the e-invoice as an XML file (XRechnung) and a readable copy as a PDF. The XML file is the authoritative version.",
+    "Insgesamt erhalten": "Total received",
+    "Je %s:": "Per %s:",
+    "Karte": "Card",
+    "Kontoinhaber": "Account holder",
+    "Kundennummer": "Customer number",
+    "LED-Scheinwerfer": "LED spotlight",
+    "Lastschrift": "Direct debit",
+    "Leistungsdatum": "Date of supply",
+    "Leitweg-ID": "Leitweg-ID (routing ID)",
+    "Lesefassung der elektronischen Rechnung (XRechnung). Maßgeblich ist die XML-Datei.": "Readable copy of the electronic invoice (XRechnung). The XML file is the authoritative version.",
+    "Lichttechnik": "Lighting",
+    "Lieferadresse": "Delivery address",
+    "Lieferanschrift": "Delivery address",
+    "Lieferschein": "Delivery note",
+    "Mahngebühr": "Reminder fee",
+    "Mahnschreiben und Rechnung finden Sie als PDF im Anhang.": "The reminder and the invoice are attached as PDFs.",
+    "Menge": "Qty",
+    "Mietdauer": "Rental duration",
+    "Mietgeräte": "Rental equipment",
+    "Mietzeitraum": "Rental period",
+    "Mit %s Skonto bis %s": "With %s cash discount until %s",
+    "Mit Rechnungen verrechnet": "Set off against invoices",
+    "Mit freundlichen Grüßen": "Kind regards",
+    "Monat": "month",
+    "Monate": "months",
+    "Name in Druckbuchstaben": "Name in block letters",
+    "Nettobetrag": "Net amount",
+    "Netzkabel 10 m": "Power cable 10 m",
+    "Nummer": "Number",
+    "Offen": "Open",
+    "Offener Betrag": "Outstanding amount",
+    "Ort, Datum": "Place, date",
+    "Ort, Datum, Unterschrift des Kunden": "Place, date, customer signature",
+    "Pauschal": "Flat rate",
+    "Pauschale": "Flat rate",
+    "PayPal": "PayPal",
+    "Personal": "Staff",
+    "Personen": "people",
+    "Pos.": "No.",
+    "Proforma-Rechnung": "Pro forma invoice",
+    "Projekt": "Project",
+    "Quittung über die Rückgabe einer Kaution": "Receipt for the return of a deposit",
+    "Quittung über eine Kaution": "Receipt for a deposit",
+    "Rabatt": "Discount",
+    "Rechnung": "Invoice",
+    "Rechnungsbetrag": "Invoice amount",
+    "Rechnungsdatum": "Invoice date",
+    "Rechnungsnummer": "Invoice number",
+    "Restbetrag": "Remaining amount",
+    "Restbetrag netto": "Remaining net amount",
+    "Restbetrag zu %s %s": "Remaining amount for %s %s",
+    "Rückgabeschein": "Return note",
+    "Rücklieferadresse": "Return address",
+    "Schlussrechnung": "Final invoice",
+    "Sehr geehrte Damen und Herren,": "Dear Sir or Madam,",
+    "Seite %d von %d": "Page %d of %d",
+    "Seriennummer": "Serial number",
+    "Seriennummer %s": "Serial number %s",
+    "Set": "set",
+    "Sets": "sets",
+    "Skonto": "Cash discount",
+    "Sommerfest": "Summer party",
+    "Sonstige": "Other",
+    "Stand der Rückgabe zum Zeitpunkt der Erstellung:": "Return status at the time of issue:",
+    "Steuerfreie Ausfuhrlieferung (§ 4 Nr. 1 Buchst. a UStG).": "VAT-exempt export delivery (§ 4 no. 1 (a) UStG, German VAT Act).",
+    "Steuerfreie innergemeinschaftliche Lieferung (§ 4 Nr. 1 Buchst. b UStG).": "VAT-exempt intra-Community supply (§ 4 no. 1 (b) UStG, German VAT Act).",
+    "Steuernummer": "Tax number",
+    "Steuerschuldnerschaft des Leistungsempfängers (Reverse Charge).": "Reverse charge: the customer is liable for VAT (Steuerschuldnerschaft des Leistungsempfängers).",
+    "Stk.": "pcs",
+    "Stornierung zu Rechnung %s": "Cancellation of invoice %s",
+    "Storno zu Rechnung": "Cancels invoice",
+    "Stornogrund": "Reason for cancellation",
+    "Stornorechnung": "Cancellation invoice",
+    "Stunde": "hour",
+    "Stunden": "hours",
+    "Stück": "pcs",
+    "Summe %s": "Total %s",
+    "Tag": "day",
+    "Tage": "days",
+    "Teilrechnung": "Partial invoice",
+    "Tel.": "Phone",
+    "Telefon": "Phone",
+    "Tontechnik": "Sound",
+    "Tontechnik, Auf- und Abbau": "Sound engineering, set-up and dismantling",
+    "Transport": "Transport",
+    "USt-IdNr.": "VAT ID",
+    "USt-IdNr. des Kunden": "Customer VAT ID",
+    "USt.": "VAT",
+    "USt. %s": "VAT %s",
+    "USt. %s auf %s": "VAT %s on %s",
+    "Umsatzsteuersatz 0 % (§ 12 Abs. 3 UStG).": "VAT rate 0% (§ 12 (3) UStG, German VAT Act).",
+    "Unterschrift des Kunden": "Customer signature",
+    "Veranstaltungstechnik für das Sommerfest": "Event equipment for the summer party",
+    "Verbleibende Kaution": "Remaining deposit",
+    "Verbrauchsmaterial": "Consumables",
+    "Vereinbarte Kaution": "Agreed deposit",
+    "Vermerk: %s": "Note: %s",
+    "Vielen Dank für Ihren Auftrag. Wir bestätigen Ihnen folgende Leistungen:": "Thank you for your order. We confirm the following services:",
+    "Volumen": "Volume",
+    "Von": "From",
+    "Vor der Übergabe ist eine Kaution von %s zu hinterlegen. Sie ist im Gesamtbetrag nicht enthalten und wird nach vollständiger und unbeschädigter Rückgabe erstattet.": "A deposit of %s is due before handover. It is not included in the total amount and will be refunded once everything has been returned complete and undamaged.",
+    "Weitere Leistungen": "Other services",
+    "Wir freuen uns auf Ihre Rückmeldung.": "We look forward to hearing from you.",
+    "Wir freuen uns auf die Zusammenarbeit.": "We look forward to working with you.",
+    "Wir haben %s aus der Kaution einbehalten.": "We have retained %s of the deposit.",
+    "Wir haben %s aus der Kaution mit der Rechnung %s verrechnet.": "We have set off %s of the deposit against invoice %s.",
+    "Wir haben Ihnen %s aus der Kaution zurückgezahlt.": "We have returned %s of the deposit to you.",
+    "Wir haben von Ihnen %s als Kaution erhalten.": "We have received %s from you as a deposit.",
+    "Woche": "week",
+    "Wochen": "weeks",
+    "Zahlbar bis": "Payable by",
+    "Zahlungsart": "Payment method",
+    "Zahlungserinnerung": "Payment reminder",
+    "Zahlungsziel: %d Tage nach Rechnungsdatum.": "Payment due within %d days of the invoice date.",
+    "Zu Angebot": "Quote",
+    "Zu zahlen": "Amount due",
+    "Zu zahlen bis %s": "Payable by %s",
+    "Zurück": "Returned",
+    "Zurückgegeben: Datum, Unterschrift des Kunden": "Returned: date, customer signature",
+    "Zurückgezahlt": "Returned",
+    "Zwischensumme": "Subtotal",
+    "abzgl. %s Rabatt": "less %s discount",
+    "abzgl. %s Rabatt auf Mietgeräte": "less %s discount on rental equipment",
+    "anbei erhalten Sie die %s %s vom %s.": "Please find attached: %s %s dated %s.",
+    "anbei erhalten Sie unser Angebot. Über den folgenden Link können Sie es ansehen und direkt annehmen oder ablehnen.": "Please find attached our quote. Use the link below to view it and to accept or decline it directly.",
+    "auf unsere bisherigen Schreiben haben Sie nicht reagiert. Wir fordern Sie auf, den offenen Betrag innerhalb der genannten Frist zu zahlen.": "You have not responded to our previous letters. We request that you pay the outstanding amount within the period stated.",
+    "darin netto %s und USt. %s %s": "of which net %s and VAT %s %s",
+    "für %s": "for %s",
+    "mindestens %s": "at least %s",
+    "pauschal": "flat rate",
+    "sicher haben Sie es nur übersehen: Zur unten genannten Rechnung konnten wir bislang keinen vollständigen Zahlungseingang feststellen. Falls sich Ihre Zahlung mit diesem Schreiben überschneidet, betrachten Sie es bitte als gegenstandslos.": "This may simply have been overlooked: we have not yet received full payment for the invoice below. If your payment has crossed with this letter, please disregard it.",
+    "trotz mehrfacher Mahnung ist die unten genannte Rechnung weiterhin offen. Sollten Sie die genannte Frist nicht einhalten, behalten wir uns weitere rechtliche Schritte vor.": "Despite several reminders, the invoice below is still outstanding. If you do not meet the deadline stated, we reserve the right to take further legal action.",
+    "trotz unserer Zahlungserinnerung ist die unten genannte Rechnung weiterhin offen. Wir bitten Sie, den Betrag umgehend zu begleichen.": "Despite our payment reminder, the invoice below is still outstanding. Please settle the amount without delay.",
+    "vielen Dank für Ihren Auftrag. Anbei erhalten Sie unsere Auftragsbestätigung.": "Thank you for your order. Please find attached our order confirmation.",
+    "wird beim Abschluss vergeben": "assigned on completion",
+    "Übergeben: Ort, Datum, Unterschrift": "Handed over: place, date, signature",
+    "Überweisung": "Bank transfer"
+   }
+  },
+  "max_texts": 10,
+  "max_text": 2000,
+  "max_footer": 400
+ }
+}

@@ -1,0 +1,82 @@
+package httphandler
+
+import (
+	"net/http"
+
+	"github.com/go-chi/chi/v5"
+	"github.com/jeckersberger/EquipFlow/pkg/common/language"
+	"github.com/jeckersberger/EquipFlow/pkg/common/middleware"
+)
+
+// NewRouter creates and configures the chi router with all scanner-service routes.
+func NewRouter(
+	scanHandler *ScanHandler,
+	deviceHandler *DeviceHandler,
+	sessionHandler *SessionHandler,
+	healthHandler http.HandlerFunc,
+	livenessHandler http.HandlerFunc,
+	jwtMiddleware func(http.Handler) http.Handler,
+	corsMiddleware func(http.Handler) http.Handler,
+	recoveryMiddleware func(http.Handler) http.Handler,
+	requestIDMiddleware func(http.Handler) http.Handler,
+	photoHandlers ...*PhotoHandler,
+) *chi.Mux {
+	r := chi.NewRouter()
+
+	// Global middleware (order matters: outermost first).
+	r.Use(recoveryMiddleware)
+	r.Use(scannerBodyLimit)
+	r.Use(requestIDMiddleware)
+	r.Use(language.Middleware)
+	r.Use(corsMiddleware)
+
+	// Health endpoints (no auth required).
+	r.Get("/health", healthHandler)
+	r.Get("/livez", livenessHandler)
+
+	// Protected routes (JWT required).
+	r.Group(func(r chi.Router) {
+		r.Use(jwtMiddleware)
+
+		// Scanner endpoints.
+		r.Route("/api/v1/scanner", func(r chi.Router) {
+			// Read: all authenticated users
+			r.Get("/events", scanHandler.ListEvents)
+			r.Get("/resolve/{identifier}", sessionHandler.Resolve)
+			r.Get("/sessions/{id}/protocol", sessionHandler.GetProtocol)
+			r.Get("/sessions", sessionHandler.ListSessions)
+			r.Get("/devices", deviceHandler.List)
+			r.Get("/devices/ring", deviceHandler.CheckRing)
+			if len(photoHandlers) > 0 && photoHandlers[0] != nil {
+				photos := photoHandlers[0]
+				r.Put("/events/{eventID}/photos/{photoID}", photos.Put)
+				r.Get("/events/{eventID}/photos", photos.ListEvent)
+				r.Get("/events/{eventID}/photos/{photoID}/content", photos.Content)
+				r.Get("/photos", photos.List)
+			}
+
+			// Write: admin, manager, or user (no deletes in scanner)
+			r.Group(func(r chi.Router) {
+				r.Use(middleware.RequireRole("admin", "manager", "user"))
+				r.Post("/scan", scanHandler.Scan)
+				r.Post("/checkout", scanHandler.Checkout)
+				r.Post("/flightcase-dispatches/{id}/commands", scanHandler.CaseDispatch)
+				r.Post("/flightcase-dispatch-operations/{operation_id}/resolve", scanHandler.ResolveCaseDispatch)
+				r.Post("/checkin", scanHandler.Checkin)
+				r.Post("/bulk", scanHandler.BulkSync)
+				r.Post("/adhoc-booking", scanHandler.AdhocBooking)
+				r.Post("/rfid-gate", scanHandler.RFIDGate)
+				r.Post("/sessions", sessionHandler.CreateSession)
+				r.Put("/sessions/{id}/end", sessionHandler.EndSession)
+				r.Put("/sessions/{id}/finalize", sessionHandler.Finalize)
+				r.Post("/sessions/{id}/signature", sessionHandler.SaveSignature)
+				r.Post("/devices/register", deviceHandler.Register)
+				r.Post("/devices/ring-ack", deviceHandler.AckRing)
+				r.Post("/devices/{id}/ring", deviceHandler.TriggerRing)
+				r.With(middleware.RequireRole("admin")).Post("/devices/update", deviceHandler.RequestUpdate)
+			})
+		})
+	})
+
+	return r
+}

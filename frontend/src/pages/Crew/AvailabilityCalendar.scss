@@ -1,0 +1,77 @@
+// Verfügbarkeitskalender; ergänzt .module-ui.
+.availability {
+  --absent: var(--color-danger);
+  --busy: var(--color-primary);
+  --planned: var(--color-warning);
+
+  &__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-3); }
+  &__nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2); }
+
+  &__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-4);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+
+    span::before {
+      content: '';
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: var(--spacing-2);
+      border-radius: 50%;
+      background: var(--tone);
+    }
+  }
+
+  &__cell {
+    --tone: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 44px;
+    padding: var(--spacing-1);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--tone) 18%, transparent);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: var(--font-size-xs);
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    &--absent { --tone: var(--absent); }
+    &--busy { --tone: var(--busy); }
+    &--planned { --tone: var(--planned); }
+    &--inactive { opacity: 0.5; }
+    &--other { opacity: 0.45; }
+    &--today { border-color: var(--color-primary); }
+    &--clash { border-color: var(--absent); }
+  }
+
+  button.availability__cell {
+    cursor: pointer;
+
+    &:hover, &:focus-visible { border-color: var(--color-text-muted); }
+  }
+
+  &__week {
+    min-width: 760px;
+    table-layout: fixed;
+
+    th, td { padding: var(--spacing-2); text-align: center; }
+    th:first-child, td:first-child { width: 170px; text-align: left; }
+  }
+
+  &__month {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+
+    strong { padding: var(--spacing-1); font-size: var(--font-size-xs); font-weight: var(--font-weight-medium); text-align: center; color: var(--color-text-secondary); }
+    .availability__cell { min-height: 32px; }
+  }
+}

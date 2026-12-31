@@ -1,0 +1,185 @@
+.equipment-thumb {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--color-bg-tertiary);
+  border-radius: var(--radius-base);
+  color: var(--color-text-muted);
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+  svg { width: 45%; height: 45%; opacity: 0.6; }
+
+  &--md { width: 4.5rem; height: 4.5rem; border-radius: var(--radius-md); }
+  &--card { width: 100%; height: 100%; background: none; border-radius: 0; svg { width: 3rem; height: 3rem; } }
+}
+
+// Vorschaubild und Name in einer Zeile.
+/* Herkunft unter dem Namen eines Leihgeräts. */
+.loan-origin, .equipment-sku { display: block; color: var(--color-text-secondary); }
+
+.equipment-name {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-width: 0;
+}
+
+.photo-gallery {
+  h2 { display: flex; align-items: center; gap: var(--spacing-2); margin: 0; font-size: var(--font-size-lg); }
+  p { margin: 0; }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    margin-bottom: var(--spacing-3);
+  }
+
+  &.is-dragging { outline: 2px dashed var(--color-primary); outline-offset: -6px; }
+
+  &__add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+
+    label { position: relative; display: inline-flex; align-items: center; gap: var(--spacing-2); cursor: pointer; }
+    label:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    label.is-busy { opacity: 0.6; pointer-events: none; }
+    input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  }
+
+  // Eine Kamera gibt es nur an Geräten mit Fingerbedienung.
+  &__camera { @media not (pointer: coarse) { display: none !important; } }
+
+  &__hint { color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+  &__problems { margin: 0 0 var(--spacing-3); padding: 0; color: var(--color-danger-text); font-size: var(--font-size-sm); list-style: none; overflow-wrap: anywhere; }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: var(--spacing-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      position: relative;
+      overflow: hidden;
+      background: var(--color-bg-tertiary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+    }
+
+    @media (max-width: 480px) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  &__open {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: zoom-in;
+
+    img, .photo-gallery__loading { display: block; width: 100%; height: 100%; object-fit: cover; }
+    &:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+  }
+
+  &__failed { background: none; border: none; color: var(--color-text-secondary); cursor: pointer; }
+
+  &__cover {
+    position: absolute;
+    top: var(--spacing-2);
+    left: var(--spacing-2);
+    padding: 0.1rem 0.5rem;
+    background: rgba(0, 0, 0, 0.72);
+    border-radius: var(--radius-base);
+    color: #fff;
+    font-size: var(--font-size-xs);
+    pointer-events: none;
+  }
+
+  &__tools {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--color-border);
+
+    button {
+      display: inline-flex;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.5rem;
+      background: none;
+      border: none;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+
+      &:hover:not(:disabled) { background: var(--color-bg-hover); color: var(--color-text-primary); }
+      &:disabled { opacity: 0.35; cursor: default; }
+    }
+  }
+}
+
+.photo-viewer {
+  width: min(96vw, 1400px);
+  max-width: none;
+  height: 94vh;
+  max-height: none;
+  margin: auto;
+  padding: var(--spacing-3);
+  background: #0b0f16;
+  border: none;
+  border-radius: var(--radius-md);
+  color: #fff;
+
+  &::backdrop { background: rgba(0, 0, 0, 0.8); }
+  &[open] { display: flex; flex-direction: column; gap: var(--spacing-3); }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-3); overflow-wrap: anywhere; }
+
+  button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    background: rgba(255, 255, 255, 0.12);
+    border: none;
+    border-radius: var(--radius-md);
+    color: inherit;
+    cursor: pointer;
+
+    &:disabled { opacity: 0.3; cursor: default; }
+    &:focus-visible { outline: 2px solid #fff; }
+  }
+
+  &__stage {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-2);
+    min-height: 0;
+
+    img { flex: 1; min-width: 0; max-width: 100%; height: 100%; object-fit: contain; }
+    p { flex: 1; text-align: center; }
+
+    // Am Handy liegen die Knöpfe auf dem Bild, damit es die volle Breite bekommt.
+    @media (max-width: 600px) {
+      position: relative;
+
+      > button { position: absolute; bottom: 0; background: rgba(0, 0, 0, 0.6); }
+      > button:first-child { left: 0; }
+      > button:last-child { right: 0; }
+    }
+  }
+}

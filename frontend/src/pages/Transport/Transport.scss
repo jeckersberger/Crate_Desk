@@ -1,0 +1,244 @@
+@import '../../styles/variables.scss';
+
+// Alle Regeln gelten nur innerhalb des Moduls, damit sie andere Seiten nicht verändern.
+.transport-module {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+
+  > .page-header { margin-bottom: 0; }
+
+  .tabs {
+    display: flex;
+    border-bottom: 2px solid var(--color-border);
+    gap: var(--spacing-6);
+  }
+
+  .tab-button {
+    padding: var(--spacing-3) 0;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    position: relative;
+
+    &:hover {
+      color: var(--color-primary-text);
+    }
+
+    &--active {
+      color: var(--color-primary-text);
+      border-bottom-color: var(--color-primary);
+    }
+  }
+
+  .vehicle-table-wrapper {
+    background: var(--color-bg-secondary);
+    border: var(--card-border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+    overflow-x: auto;
+  }
+
+  .vehicle-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th {
+      padding: var(--spacing-3) var(--spacing-4);
+      text-align: left;
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text-secondary);
+      background: var(--color-bg-tertiary);
+      border-bottom: var(--card-border-width) solid var(--color-border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: var(--spacing-3) var(--spacing-4);
+      font-size: var(--font-size-sm);
+      color: var(--color-text-primary);
+      border-bottom: var(--card-border-width) solid var(--color-border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    &__name {
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text-primary);
+    }
+  }
+
+  .license-plate {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px var(--spacing-2);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    background: var(--color-bg-tertiary);
+    color: var(--color-text-primary);
+    border: 1px solid var(--color-border);
+    font-family: 'Monaco', 'Menlo', monospace;
+  }
+
+  .capacity-bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+
+    &__label {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--font-size-xs);
+      color: var(--color-text-secondary);
+      font-weight: var(--font-weight-medium);
+
+      & span:last-child {
+        font-variant-numeric: tabular-nums;
+      }
+    }
+
+    &__track {
+      height: 8px;
+      background: var(--color-bg-tertiary);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      position: relative;
+    }
+
+    &__fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width var(--transition-normal), background-color var(--transition-fast);
+
+      &--ok {
+        background: var(--color-success);
+      }
+
+      &--warning {
+        background: var(--color-warning);
+      }
+
+      &--danger {
+        background: var(--color-danger);
+      }
+    }
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-4);
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--spacing-6);
+
+    @media (max-width: 1024px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .detail-card {
+    background: var(--color-bg-secondary);
+    border: var(--card-border-width) solid var(--color-border);
+    border-radius: var(--radius-card);
+    padding: var(--padding-lg);
+    transition: all var(--transition-normal);
+    // Kein backdrop-filter: Er würde Dialoge innerhalb der Karte einsperren.
+
+    &:hover {
+      border-color: var(--color-border-strong);
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    &__title {
+      font-size: var(--font-size-lg);
+      font-weight: var(--font-weight-semibold);
+      margin: 0 0 var(--spacing-4) 0;
+      color: var(--color-text-primary);
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-2);
+    }
+
+    &__content {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-4);
+    }
+
+    &__row {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: var(--spacing-3);
+      padding-bottom: var(--spacing-3);
+      border-bottom: var(--card-border-width) solid var(--color-border);
+
+      &:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      &-label {
+        font-size: var(--font-size-sm);
+        font-weight: var(--font-weight-medium);
+        color: var(--color-text-secondary);
+      }
+
+      &-value {
+        font-size: var(--font-size-sm);
+        color: var(--color-text-primary);
+      }
+    }
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: var(--spacing-3);
+    padding-top: var(--spacing-4);
+    border-top: var(--card-border-width) solid var(--color-border);
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .page-title {
+      font-size: var(--font-size-2xl);
+    }
+
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .vehicle-table-wrapper {
+      overflow-x: auto;
+    }
+
+    .vehicle-table {
+      min-width: 700px;
+    }
+
+    .detail-card__row {
+      grid-template-columns: 100px 1fr;
+    }
+  }
+}
+
+@import './TransportParts.scss';

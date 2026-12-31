@@ -1,0 +1,286 @@
+import { test, expect } from '@playwright/test'
+import { driver, equipment, fixture, iso, last, now, packItem, project, tenant, tourId, tourRow, truck, van, vehicleRow } from './transport.fixture'
+
+test('vehicle is created in backend units, edited and still there after reload', async ({ page }) => {
+  const state = await fixture(page, { vehicles: [] })
+  await page.goto('/transport?tab=vehicles')
+  await expect(page.getByText('Keine Fahrzeuge vorhanden')).toBeVisible()
+  await page.getByRole('link', { name: 'Neues Fahrzeug' }).click()
+  await page.getByLabel('Bezeichnung *').fill('Iveco Daily')
+  await page.getByLabel('Kennzeichen').fill('xx-cd 7')
+  await page.getByLabel('Fahrzeugtyp').selectOption('truck')
+  await page.getByLabel('Führerscheinklasse').selectOption('C1')
+  await page.getByLabel('Nutzlast (kg)').fill('2500')
+  await page.getByLabel('Ladevolumen (m³)').fill('18.75')
+  await page.getByLabel('Ladelänge (m)').fill('4.35')
+  await page.getByLabel('Hauptuntersuchung fällig').fill('2020-01-31')
+  await page.getByRole('button', { name: 'Fahrzeug anlegen' }).click()
+  await expect(page.getByRole('heading', { name: 'Iveco Daily' })).toBeVisible()
+  expect(last(state).body).toEqual({ name: 'Iveco Daily', license_plate: 'XX-CD 7', type: 'truck', payload_kg: 2500, volume_m3: 18.75, loading_length_cm: 435, license_class: 'C1', fuel_type: 'diesel', hu_due_date: '2020-01-31' })
+  await expect(page.getByText('31.01.2020 (überfällig)')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Bearbeiten' }).click()
+  await page.getByLabel('Kilometerstand').fill('81000')
+  await page.getByLabel('Hauptuntersuchung fällig').fill('')
+  await page.getByRole('button', { name: 'Änderungen speichern' }).click()
+  await expect(page.getByRole('button', { name: 'Bearbeiten' })).toBeVisible()
+  expect(last(state)).toMatchObject({ method: 'PUT', body: { odometer_km: 81000, loading_length_cm: 435 } })
+  expect(last(state).body).not.toHaveProperty('hu_due_date')
+  await page.reload()
+  await expect(page.getByText('2.500 kg')).toBeVisible()
+  await expect(page.getByText('überfällig')).toHaveCount(0)
+})
+
+test('vehicle goes to the workshop and back, is retired and hidden from the list', async ({ page }) => {
+  const state = await fixture(page)
+  await page.goto(`/transport/vehicles/${van}`)
+  await page.getByRole('button', { name: 'In die Werkstatt' }).click()
+  await page.getByRole('button', { name: 'Aus der Werkstatt zurück' }).click()
+  await page.getByRole('button', { name: 'Stilllegen' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Stilllegen' }).click()
+  await expect(page.getByRole('button', { name: 'Wieder in Betrieb nehmen' })).toBeVisible()
+  expect(state.writes.map(write => write.body)).toEqual([{ status: 'maintenance' }, { status: 'available' }, { status: 'retired' }])
+  await expect(page.getByRole('button', { name: 'Endgültig löschen' })).toHaveCount(0)
+  await page.goto('/transport?tab=vehicles')
+  await expect(page.getByText('Alle Fahrzeuge sind stillgelegt.')).toBeVisible()
+  await page.getByLabel('Stillgelegte Fahrzeuge anzeigen').check()
+  await expect(page.getByRole('link', { name: 'Sprinter' })).toBeVisible()
+})
+
+test('admin sees the reason when a vehicle with tours cannot be deleted', async ({ page }) => {
+  const state = await fixture(page, { role: 'admin', tours: [tourRow(tourId, { vehicle_id: van })] })
+  await page.goto(`/transport/vehicles/${van}`)
+  await page.getByRole('button', { name: 'Endgültig löschen' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Endgültig löschen' }).click()
+  await expect(page.getByText('Bitte das Fahrzeug stilllegen statt löschen')).toBeVisible()
+  expect(last(state)).toMatchObject({ method: 'DELETE', path: `/api/v1/vehicles/${van}` })
+  await expect(page.getByRole('heading', { name: 'Sprinter' })).toBeVisible()
+})
+
+test('double booking is announced and rejected, another vehicle works', async ({ page }) => {
+  const state = await fixture(page, {
+    vehicles: [vehicleRow(van, 'Sprinter'), vehicleRow(truck, 'Atego'), vehicleRow(project, 'Altwagen', { status: 'retired', is_active: false })],
+    tours: [tourRow(tourId, { vehicle_id: van, scheduled_at: iso('2026-10-01T08:00'), arrival_at: iso('2026-10-01T12:00') })],
+  })
+  await page.goto(`/transport/new-tour?project_id=${project}`)
+  await expect(page.getByLabel('Projekt')).toHaveValue(project)
+  await expect(page.getByLabel('Fahrzeug').locator('option', { hasText: 'Altwagen' })).toHaveCount(0)
+  await page.getByLabel('Abfahrt *').fill('2026-10-01T11:00')
+  await page.getByLabel('Ankunft *').fill('2026-10-01T10:00')
+  await expect(page.getByText('Die Ankunft muss nach der Abfahrt liegen.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Tour anlegen' })).toBeDisabled()
+  await page.getByLabel('Ankunft *').fill('2026-10-01T15:00')
+  await page.getByLabel('Fahrzeug').selectOption(van)
+  await expect(page.getByRole('alert').filter({ hasText: 'bereits verplant' })).toBeVisible()
+  await page.getByRole('button', { name: 'Tour anlegen' }).click()
+  await expect(page.getByRole('form', { name: 'Tourdaten' }).getByText('bereits für eine andere Tour eingeplant')).toBeVisible()
+  expect(state.tours).toHaveLength(1)
+
+  await page.getByLabel('Fahrzeug').selectOption(truck)
+  await page.getByLabel('Fahrer').selectOption({ label: 'Kim Fahrt (Fahrer)' })
+  await page.getByLabel('Lieferadresse').fill('Festplatz 1')
+  await page.getByRole('button', { name: 'Tour anlegen' }).click()
+  await expect(page.getByRole('heading', { name: /Anlieferung am/ })).toBeVisible()
+  expect(last(state).body).toEqual({ type: 'delivery', project_id: project, vehicle_id: truck, driver_id: driver, scheduled_at: iso('2026-10-01T11:00'), arrival_at: iso('2026-10-01T15:00'), pickup_address: 'Lagerweg 1, 90402 Nürnberg', delivery_address: 'Festplatz 1', round_trip: true, billable: true })
+  await expect(page.getByRole('link', { name: 'Stadtfest' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Kim Fahrt' })).toBeVisible()
+})
+
+test('cargo, overload, mileage and costs through the whole tour', async ({ page }) => {
+  const state = await fixture(page, { tours: [tourRow(tourId, { vehicle_id: van, project_id: project })] })
+  await page.goto(`/transport/tours/${tourId}`)
+  await page.getByLabel('Gerät hinzufügen').fill('Sub')
+  await page.getByRole('button', { name: /Subwoofer/ }).click()
+  await expect(page.getByLabel('Gewicht je Stück (kg)')).toHaveValue('60.5')
+  await expect(page.getByLabel('Volumen je Stück (m³)')).toHaveValue('0.5')
+  await page.getByLabel('Menge').fill('20')
+  await page.getByRole('button', { name: 'Zur Ladung hinzufügen' }).click()
+  await expect(page.getByText('Die Abfahrt ist gesperrt.')).toBeVisible()
+  expect(last(state).body).toEqual({ equipment_id: equipment, equipment_name: 'Subwoofer', quantity: 20, weight_kg: 60.5, volume_m3: 0.5 })
+
+  await page.getByRole('button', { name: 'Beladung starten' }).click()
+  await page.getByRole('button', { name: 'Abfahrt bestätigen' }).click()
+  await expect(page.getByText('Die Ladung überschreitet die Nutzlast des Fahrzeugs')).toBeVisible()
+  await page.getByRole('button', { name: 'Subwoofer bearbeiten' }).click()
+  await page.getByLabel('Menge').fill('4')
+  await page.getByLabel('Volumen je Stück (m³)').fill('')
+  await page.getByRole('button', { name: 'Position speichern' }).click()
+  await expect(page.getByText('242 kg von 1.000 kg')).toBeVisible()
+  await expect(page.getByText('Volumen bei 1 Position')).toBeVisible()
+  expect(last(state)).toMatchObject({ method: 'PUT', body: { quantity: 4, weight_kg: 60.5 } })
+
+  await expect(page.getByText('Letzter bekannter Stand: 5.200 km')).toBeVisible()
+  await page.getByLabel('Kilometerstand bei Abfahrt').fill('5210')
+  await page.getByRole('button', { name: 'Abfahrt bestätigen' }).click()
+  await page.getByLabel('Kilometerstand bei Ankunft').fill('5330')
+  expect(last(state).body).toEqual({ status: 'in_transit', km_start: 5210 })
+  await expect(page.getByLabel('Gerät hinzufügen')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Ohne Nachweis als geliefert melden' }).click()
+  await expect(page.getByText('Gefahren: 120 km')).toBeVisible()
+  expect(last(state).body).toEqual({ status: 'delivered', km_end: 5330 })
+  await page.getByRole('button', { name: 'Tour abschließen' }).click()
+  await expect(page.getByRole('button', { name: 'Tour abschließen' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Korrigieren' }).click()
+  await page.getByLabel('Stand bei Ankunft').fill('5340')
+  await page.getByRole('button', { name: 'Kilometerstände speichern' }).click()
+  await expect(page.getByText('Gefahren: 130 km')).toBeVisible()
+  expect(last(state).body).toEqual({ km_start: 5210, km_end: 5340 })
+
+  await page.getByLabel('Kostenart').selectOption('toll')
+  await page.getByLabel('Betrag (€)').fill('84,55')
+  await page.getByRole('button', { name: 'Kosten hinzufügen' }).click()
+  await expect(page.getByText(/Gesamt: 84,55/)).toBeVisible()
+  expect(last(state).body).toEqual({ cost_type: 'toll', amount_cents: 8455 })
+  await page.getByLabel('Neue Notiz').fill('Rampe war belegt')
+  await page.getByRole('button', { name: 'Notiz speichern' }).click()
+  await expect(page.getByRole('list', { name: 'Protokolleinträge' })).toContainText('Rampe war belegt')
+
+  await page.reload()
+  await expect(page.getByText('Gefahren: 130 km')).toBeVisible()
+  await expect(page.getByText(/Gesamt: 84,55/)).toBeVisible()
+  await page.getByRole('button', { name: /^Maut .* entfernen$/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Entfernen' }).click()
+  await expect(page.getByText('Es sind noch keine Kosten erfasst.')).toBeVisible()
+})
+
+test('planned tour is edited without losing data and cancelled with a reason', async ({ page }) => {
+  const state = await fixture(page, { tours: [tourRow(tourId, { vehicle_id: van, driver_id: driver, notes: 'Hebebühne nötig', round_trip: true, billable: true })] })
+  await page.goto(`/transport/tours/${tourId}`)
+  await page.getByRole('button', { name: 'Bearbeiten', exact: true }).click()
+  await page.getByLabel('Abholadresse').fill('Lager Nord')
+  await page.getByRole('button', { name: 'Änderungen speichern' }).click()
+  await expect(page.getByLabel('Tourdaten').getByText('Lager Nord')).toBeVisible()
+  // Zeiten bleiben trotz Umrechnung in die Ortszeit unverändert.
+  await expect.poll(() => last(state)?.method).toBe('PUT')
+  expect(last(state).body).toEqual({ type: 'delivery', vehicle_id: van, driver_id: driver, scheduled_at: '2026-10-01T06:00:00.000Z', arrival_at: '2026-10-01T10:00:00.000Z', pickup_address: 'Lager Nord', notes: 'Hebebühne nötig', round_trip: true, billable: true })
+  await page.getByRole('button', { name: 'Tour stornieren' }).click()
+  await page.getByLabel('Grund (optional)').fill('Kunde holt ab')
+  await page.getByRole('button', { name: 'Stornierung bestätigen' }).click()
+  await expect(page.getByText('Diese Tour wurde storniert.')).toBeVisible()
+  expect(last(state).body).toEqual({ status: 'cancelled', note: 'Kunde holt ab' })
+  await expect(page.getByRole('button', { name: 'Bearbeiten' })).toHaveCount(0)
+})
+
+test('overview shows server totals and pages through tours with a server filter', async ({ page }) => {
+  const tours = Array.from({ length: 30 }, (_, index) => tourRow(`77777777-7777-4777-8777-${String(index).padStart(12, '0')}`, { delivery_address: `Halle ${index + 1}` }))
+  const state = await fixture(page, { tours })
+  await page.goto('/transport')
+  await expect(page.getByText('1.240 km')).toBeVisible()
+  await expect(page.getByText('84,50')).toBeVisible()
+  await expect(page.getByText('Halle 25', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Weiter', exact: true }).click()
+  await expect(page.getByText('Halle 30', { exact: true })).toBeVisible()
+  await expect(page.getByText('Seite 2 von 2')).toBeVisible()
+  await page.getByLabel('Anzeigen').selectOption('completed')
+  await expect(page.getByText('Keine Touren gefunden')).toBeVisible()
+  expect(state.queries.some(query => query.includes('page=1') && query.includes('status=completed'))).toBe(true)
+})
+
+test('project tab lists only its own tours and leads to planning', async ({ page }) => {
+  const state = await fixture(page, { tours: [tourRow(tourId, { project_id: project, vehicle_id: van, delivery_address: 'Festplatz 1' }), tourRow(truck, { delivery_address: 'Fremde Halle' })] })
+  await page.route(`**/api/v1/projects/${project}`, route => route.fulfill({ json: { data: { id: project, tenant_id: tenant, name: 'Stadtfest', status: 'confirmed', start_date: '2026-10-01', end_date: '2026-10-02', created_at: now, updated_at: now }, error: null } }))
+  await page.goto(`/projects/${project}`)
+  await page.getByRole('button', { name: 'Transport', exact: true }).or(page.getByRole('tab', { name: 'Transport', exact: true })).first().click()
+  await expect(page.getByText('Festplatz 1')).toBeVisible()
+  await expect(page.getByText('Fremde Halle')).toHaveCount(0)
+  expect(state.queries.some(query => query.includes(`project_id=${project}`))).toBe(true)
+  await page.getByRole('link', { name: 'Tour planen' }).click()
+  await expect(page.getByLabel('Projekt')).toHaveValue(project)
+})
+
+test('server failure is an error with retry, never an empty list', async ({ page }) => {
+  const state = await fixture(page, { fail: '/api/v1/vehicles' })
+  await page.goto('/transport?tab=vehicles')
+  await expect(page.getByText('Fahrzeuge konnten nicht geladen werden')).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByText('pq:')).toHaveCount(0)
+  await expect(page.getByText('Keine Fahrzeuge vorhanden')).toHaveCount(0)
+  state.fail = ''
+  await page.getByRole('button', { name: 'Erneut versuchen' }).click()
+  await expect(page.getByRole('link', { name: 'Sprinter' })).toBeVisible()
+})
+
+test('users without write access read everything but get no actions', async ({ page }) => {
+  await fixture(page, { role: 'viewer', tours: [tourRow(tourId, { vehicle_id: van })] })
+  await page.goto('/transport')
+  await page.getByRole('link', { name: 'Anlieferung' }).click()
+  await expect(page.getByRole('heading', { name: 'Ladung' })).toBeVisible()
+  await expect(page.getByText('Es ist noch keine Ladung erfasst.')).toBeVisible()
+  for (const name of ['Bearbeiten', 'Beladung starten', 'Tour stornieren', 'Kosten hinzufügen', 'Notiz speichern']) await expect(page.getByRole('button', { name })).toHaveCount(0)
+  await page.goto('/transport/new-tour')
+  await expect(page.getByText('Touren können nur Administratoren und Manager planen.')).toBeVisible()
+})
+
+test('packing list becomes cargo once, gaps and differences are named', async ({ page }) => {
+  const state = await fixture(page, { tours: [tourRow(tourId, { vehicle_id: van, project_id: project })] })
+  const first = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', second = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', gone = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+  await page.goto(`/transport/tours/${tourId}`)
+  await page.getByRole('button', { name: 'Packliste übernehmen' }).click()
+  await expect(page.getByText('Zu diesem Projekt gibt es noch keine Packliste.')).toBeVisible()
+
+  state.equipment = [
+    { id: equipment, tenant_id: tenant, name: 'Subwoofer', status: 'available', condition: 'good', weight_grams: 60500, width_mm: 1000, height_mm: 500, depth_mm: 1000, updated_at: now },
+    { id: van, tenant_id: tenant, name: 'Kabelkiste', status: 'available', condition: 'good', updated_at: now },
+  ]
+  state.packlists = [
+    { id: first, items: [packItem(first, equipment, 2), packItem(first, van, 1), packItem(first, gone, 1), packItem(first, truck, 4, { status: 'cancelled' })] },
+    { id: second, items: [packItem(second, equipment, 1)] },
+  ]
+  await page.getByRole('button', { name: 'Packliste übernehmen' }).click()
+  const result = page.getByRole('status', { name: 'Ergebnis der Übernahme' })
+  await expect(result).toContainText('2 Positionen übernommen.')
+  await expect(result).toContainText(/Gewicht fehlt:Kabelkiste.*Volumen fehlt:Kabelkiste.*im Bestand nicht mehr vorhanden:cccccccc/)
+  expect(last(state)).toEqual({ method: 'POST', path: `/api/v1/transport-orders/${tourId}/items/import`, body: { items: [
+    { equipment_id: equipment, equipment_name: 'Subwoofer', quantity: 3, weight_kg: 60.5, volume_m3: 0.5 }, { equipment_id: van, equipment_name: 'Kabelkiste', quantity: 1 },
+  ] } })
+  await expect(page.getByRole('list', { name: 'Geladene Geräte' }).locator('> li')).toHaveCount(2)
+
+  state.packlists[1].items = []
+  await page.getByRole('button', { name: 'Packliste übernehmen' }).click()
+  await expect(result).toContainText('0 Positionen übernommen, 2 Positionen bereits geladen.')
+  await expect(result).toContainText('Subwoofer: geladen 3, Packliste 2')
+  expect(state.items).toHaveLength(2)
+  expect(state.items[0]).toMatchObject({ quantity: 3 })
+})
+
+test('delivery is signed, shown after reload and printed', async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => { document.body.dataset.printed = 'yes' } })
+  const state = await fixture(page, { tours: [tourRow(tourId, { vehicle_id: van, status: 'in_transit', km_start: 100 })] })
+  await page.goto(`/transport/tours/${tourId}`)
+  await page.getByLabel('Kilometerstand bei Ankunft').fill('140')
+  await page.getByRole('button', { name: 'Geliefert mit Unterschrift' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Liefernachweis' })
+  await dialog.getByLabel('Name des Empfängers *').fill('Kim Kunde')
+  await dialog.getByLabel('Bemerkung (optional)').fill('Ein Koffer verkratzt')
+  await expect(dialog.getByRole('button', { name: 'Liefernachweis speichern' })).toHaveCount(0)
+  const canvas = (await dialog.locator('canvas').boundingBox())!
+  await page.mouse.move(canvas.x + 40, canvas.y + 100)
+  await page.mouse.down()
+  await page.mouse.move(canvas.x + 160, canvas.y + 40, { steps: 5 })
+  await page.mouse.move(canvas.x + 300, canvas.y + 140, { steps: 5 })
+  await page.mouse.up()
+  await dialog.getByRole('button', { name: /^Unterschrift best/ }).click()
+  await dialog.getByRole('button', { name: 'Liefernachweis speichern' }).click()
+  await expect(dialog).toHaveCount(0)
+  expect(last(state)).toMatchObject({ path: `/api/v1/transport-orders/${tourId}/delivery-proof`, body: { recipient_name: 'Kim Kunde', notes: 'Ein Koffer verkratzt', km_end: 140 } })
+  expect(String(last(state).body?.signature)).toMatch(/^iVBORw0KGgo/)
+
+  await page.reload()
+  const card = page.getByRole('region', { name: 'Liefernachweis' })
+  await expect(card).toContainText('Ein Koffer verkratzt')
+  await expect(card.getByRole('img', { name: 'Unterschrift von Kim Kunde' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Liefernachweis erfassen|Unterschrift/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Drucken' }).click()
+  await expect(page.locator('body')).toHaveAttribute('data-printed', 'yes')
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.tour-print')).toContainText('Kim Kunde')
+  await expect(page.locator('.tour-print').getByRole('img')).toBeVisible()
+  await expect(card).toBeHidden()
+})
+
+test('viewer sees the missing proof but cannot record one', async ({ page }) => {
+  await fixture(page, { role: 'viewer', tours: [tourRow(tourId, { vehicle_id: van, project_id: project, status: 'delivered' })] })
+  await page.goto(`/transport/tours/${tourId}`)
+  await expect(page.getByRole('region', { name: 'Liefernachweis' })).toContainText('Es ist kein Liefernachweis erfasst.')
+  for (const name of ['Liefernachweis erfassen', 'Packliste übernehmen']) await expect(page.getByRole('button', { name })).toHaveCount(0)
+})

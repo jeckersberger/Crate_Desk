@@ -1,0 +1,29 @@
+.scanner-page-simple {
+  > nav, > p, > section { margin-bottom: 1rem; }
+  > .scanner-top-bar { flex-wrap: wrap; align-items: end; }
+  > .scanner-top-bar > label { flex: 1 1 180px; min-width: 0; }
+  > fieldset {
+    border: 1px solid var(--color-border, #ddd);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    display: grid;
+    gap: .75rem;
+  }
+  > fieldset label, > .scanner-top-bar label { display: grid; gap: .35rem; }
+  > section {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border, #ddd);
+    overflow-wrap: anywhere;
+    > h2, > p, > ul { margin-bottom: .75rem; }
+    > button, > a { display: inline-block; margin: .25rem .5rem .25rem 0; }
+  }
+  > button, > section button { border: 1px solid var(--color-border, #ddd); border-radius: 6px; padding: .5rem .75rem; }
+}
+@media (max-width: 480px) {
+  .scanner-page-simple > .scanner-top-bar {
+    align-items: stretch;
+    > label { flex: 0 1 auto; }
+  }
+}

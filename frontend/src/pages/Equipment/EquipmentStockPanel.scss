@@ -1,0 +1,22 @@
+.equipmentStock {
+  border-block: 1px solid var(--color-border, #7775); padding: 18px 0; font-size: 14px; display: grid; gap: 12px;
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; h2 { font-size: 20px; margin: 0; } }
+  p { margin: 0; line-height: 1.5; }
+  button, summary { cursor: pointer; }
+  button { padding: 9px 12px; border: 1px solid var(--color-border, #7775); border-radius: 4px; min-height: 40px; background: transparent; color: inherit; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .stockPrimary { background: #0070f3; border-color: #0070f3; color: white; }
+  summary { padding: 10px 0; font-weight: 600; }
+  .stockCounts { display: flex; flex-wrap: wrap; gap: 24px; margin: 0; dt { opacity: .75; font-size: 12px; } dd { margin: 4px 0; font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; } }
+  fieldset { border: 0; padding: 12px 0; display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+  label { display: grid; gap: 6px; }
+  input, select, textarea { padding: 9px; color: inherit; background: var(--color-bg-secondary, transparent); border: 1px solid var(--color-border, #7775); border-radius: 4px; min-height: 40px; }
+  .stockWide { flex-basis: 100%; }
+  .stockCheck { display: flex; align-items: center; input { min-height: 20px; width: 20px; flex-shrink: 0; } }
+  .stockHistoryScroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--color-border, #7775); vertical-align: top; }
+  small { overflow-wrap: anywhere; opacity: .7; }
+  @media (max-width: 600px) { fieldset > label { width: 100%; } button { min-height: 44px; } .stockCounts { gap: 16px; } }
+}
+.holdList { padding: 12px 16px; margin: 12px 0; border: 1px solid var(--color-danger); border-radius: 8px; ul { margin: 8px 0; padding-left: 20px; } }

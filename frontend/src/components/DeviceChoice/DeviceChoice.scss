@@ -1,0 +1,23 @@
+.device-choice {
+  display: grid;
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-4);
+
+  &__option {
+    display: grid;
+    gap: var(--spacing-1);
+    min-height: 72px;
+    padding: var(--spacing-3) var(--spacing-4);
+    text-align: left;
+    color: var(--color-text-primary);
+    background: var(--color-bg-tertiary);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+
+    strong { font-size: var(--font-size-lg); overflow-wrap: anywhere; }
+    span { color: var(--color-text-secondary); }
+
+    &:hover, &:focus-visible { border-color: var(--color-primary); }
+  }
+}

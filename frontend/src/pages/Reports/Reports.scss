@@ -1,0 +1,45 @@
+.report-table {
+  th button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover { color: var(--color-text-primary); }
+  }
+
+  th[aria-sort] button { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
+}
+
+.report-filters { row-gap: var(--spacing-3); }
+
+.module-ui .report-table td { min-width: 110px; overflow-wrap: break-word; }
+
+// Auf dem Handy steht jede Zeile als Block mit Beschriftung statt in einer breiten Tabelle.
+@media (max-width: 640px) {
+  .module-ui .report-table {
+    display: block;
+
+    thead { display: none; }
+    tbody, tr { display: block; }
+    tr { padding: var(--spacing-3) var(--spacing-4); border-bottom: 1px solid var(--color-border); }
+    tr:last-child { border-bottom: 0; }
+
+    td,
+    td.is-number {
+      display: grid;
+      gap: 0 var(--spacing-3);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      min-width: 0;
+      padding: var(--spacing-1) 0;
+      border: 0;
+      text-align: right;
+      white-space: normal;
+
+      &::before { content: attr(data-label); grid-row: 1 / span 2; color: var(--color-text-secondary); text-align: left; }
+      > small { grid-column: 2; }
+    }
+  }
+}

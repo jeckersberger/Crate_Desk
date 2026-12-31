@@ -1,0 +1,88 @@
+// Druckseite einer Tour; am Bildschirm unsichtbar, beim Drucken der einzige Inhalt.
+.tour-print {
+  display: none;
+}
+
+@media print {
+  body:has(> .tour-print) > *:not(.tour-print) {
+    display: none !important;
+  }
+
+  .tour-print {
+    display: block;
+    color: black;
+    background: white;
+    font: 11pt sans-serif;
+
+    h1 {
+      margin: 0 0 12pt;
+      font-size: 16pt;
+    }
+
+    h2 {
+      margin: 16pt 0 6pt;
+      font-size: 13pt;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 4pt 6pt;
+      border-bottom: 1px solid #888;
+      text-align: left;
+      vertical-align: top;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    // Die allgemeinen Tabellenregeln der Anwendung setzen Überschriften in gesperrte Großbuchstaben.
+    th {
+      color: black;
+      font-size: inherit;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+
+    &__facts th {
+      width: 40mm;
+    }
+
+    dl > div {
+      display: flex;
+      gap: 6pt;
+    }
+
+    dt {
+      flex: 0 0 40mm;
+      font-weight: bold;
+    }
+
+    dd {
+      margin: 0;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    tr,
+    section {
+      break-inside: avoid;
+    }
+
+    .signature-image {
+      display: block;
+      max-width: 90mm;
+      margin-top: 6pt;
+      border-bottom: 1px solid black;
+      filter: grayscale(1) invert(1) contrast(1.4);
+    }
+
+    &__hash {
+      font-size: 8pt;
+      overflow-wrap: anywhere;
+    }
+  }
+}

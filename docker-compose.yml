@@ -1,0 +1,873 @@
+services:
+  # =============================================================================
+  # PostgreSQL 16 — eine DB pro Service
+  # =============================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: cratedesk-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-cratedesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD muss gesetzt sein}
+      POSTGRES_DB: cratedesk
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-databases.sh:/docker-entrypoint-initdb.d/01-init-databases.sh:ro
+    # SECURITY: Only bind to localhost — NEVER expose DB to internet (BSI CERT-Bund 2026-03-31)
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-cratedesk} -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    networks:
+      - cratedesk
+
+  # =============================================================================
+  # Redis 7 — Sessions, Cache, Pub/Sub
+  # =============================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: cratedesk-redis
+    restart: unless-stopped
+    command: redis-server --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD muss gesetzt sein} --appendonly yes
+    volumes:
+      - redis_data:/data
+    # SECURITY: Only bind to localhost — no internet access needed
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 5s
+    networks:
+      - cratedesk
+
+  # =============================================================================
+  # Traefik v3.7.13 — Reverse Proxy mit automatischer Docker-API-Aushandlung
+  # =============================================================================
+  traefik:
+    image: traefik:v3.7.13
+    container_name: cratedesk-traefik
+    restart: unless-stopped
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.docker.constraints=Label(`com.docker.compose.project`,`${COMPOSE_PROJECT_NAME}`)"
+      - "--providers.docker.network=cratedesk"
+      - "--entrypoints.web.address=:80"
+      # Nur von diesen Adressen wird die weitergereichte Absenderadresse uebernommen (Reverse-Proxy, Tunnel).
+      - "--entrypoints.web.forwardedheaders.trustedips=${TRUSTED_PROXIES:-127.0.0.1/32}"
+      - "--providers.file.filename=/etc/traefik/security-headers.yml"
+      - "--entrypoints.web.http.middlewares=security-headers@file"
+      - "--log.level=${TRAEFIK_LOG_LEVEL:-INFO}"
+    ports:
+      # Das TLS endet vor CrateDesk (Reverse-Proxy, Tunnel). Laeuft der auf demselben Geraet, genuegt 127.0.0.1.
+      - "${TRAEFIK_BIND_ADDRESS:-0.0.0.0}:${TRAEFIK_HTTP_PORT:-80}:80"
+      - "127.0.0.1:${TRAEFIK_DASHBOARD_PORT:-8080}:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./config/traefik/security-headers.yml:/etc/traefik/security-headers.yml:ro
+    networks:
+      - cratedesk
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # =============================================================================
+  # Auth Service (Port 8001)
+  # =============================================================================
+  auth:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:auth-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    container_name: cratedesk-auth
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: auth_service
+      DB_SSLMODE: disable
+      PORT: "8001"
+      CREW_BASE_URL: http://cratedesk-crew:8008
+      PROJECT_BASE_URL: http://cratedesk-project:8003
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PRIVATE_KEY_PATH: /app/keys/private.pem
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      SMTP_ENCRYPTION_KEY: ${SMTP_ENCRYPTION_KEY:?Dauerhaften 32-Byte-Schluessel in Base64 setzen}
+      MAIL_SERVICE_CREDENTIAL: ${MAIL_SERVICE_CREDENTIAL:?Internes Mail-Service-Secret setzen}
+      # Der Webshop fragt damit die Firmendaten ab
+      NOTIFICATION_SERVICE_CREDENTIAL: ${NOTIFICATION_SERVICE_CREDENTIAL:-}
+      # Interne Mailserver sind gesperrt, außer sie stehen hier (CIDR oder IP, mit Komma getrennt).
+      MAIL_ALLOWED_PRIVATE_NETWORKS: ${MAIL_ALLOWED_PRIVATE_NETWORKS:-}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:?Oeffentliche URL fuer Passwortlinks setzen}
+      PUBLIC_APP_URL_ALLOW_LOCAL_HTTP: ${PUBLIC_APP_URL_ALLOW_LOCAL_HTTP:-false}
+      BACKUP_DIR: /app/backups
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-7}
+      # Leer: die Nummer aus der Datei VERSION.
+      APP_VERSION: "${APP_VERSION:-}"
+      # Tägliche Suche nach neuen Versionen auf GitHub: "daily" oder "off".
+      UPDATE_CHECK: "${UPDATE_CHECK:-daily}"
+      # Tägliche automatische Sicherung: Uhrzeit HH:MM oder "off".
+      BACKUP_DAILY_TIME: "${BACKUP_DAILY_TIME:-02:30}"
+      BACKUP_TIMEZONE: ${BACKUP_TIMEZONE:-Europe/Berlin}
+      # Ordner auf dem Server für eine zweite Kopie jeder Sicherung, zum Beispiel ein eingebundenes NAS.
+      BACKUP_COPY_PATH: "${BACKUP_COPY_PATH:-}"
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys:/app/keys:ro
+      - backup_data:/app/backups
+      - ${BACKUP_COPY_PATH:-backup_copy}:/app/backup-copy
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.auth.rule=PathPrefix(`/api/v1/auth`) || PathPrefix(`/api/v1/users`) || PathPrefix(`/api/v1/setup`) || PathPrefix(`/api/v1/tenants`) || PathPrefix(`/api/v1/config`) || PathPrefix(`/api/v1/system`)"
+      - "traefik.http.services.auth.loadbalancer.server.port=8001"
+
+  # =============================================================================
+  # Inventory Service (Port 8002)
+  # =============================================================================
+  inventory:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:inventory-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/inventory/Dockerfile
+    container_name: cratedesk-inventory
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: inventory_service
+      DB_SSLMODE: disable
+      PORT: "8002"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      # Meldet Administratoren und Managern, wenn ein Mindestbestand unterschritten ist.
+      NOTIFICATION_SERVICE_CREDENTIAL: ${NOTIFICATION_SERVICE_CREDENTIAL:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.inventory.rule=PathPrefix(`/api/v1/equipment`) || PathPrefix(`/api/v1/categories`) || PathPrefix(`/api/v1/equipment-types`) || PathPrefix(`/api/v1/flightcases`) || PathPrefix(`/api/v1/flightcase-dispatches`) || PathPrefix(`/api/v1/price-rules`) || PathPrefix(`/api/v1/rental/`) || PathPrefix(`/api/v1/scan/`) || PathPrefix(`/api/v1/stock-counts`) || PathPrefix(`/api/v1/stock-transfers`) || PathPrefix(`/api/v1/equipment-bundles`)"
+      - "traefik.http.services.inventory.loadbalancer.server.port=8002"
+
+  # =============================================================================
+  # Project Service (Port 8003)
+  # =============================================================================
+  project:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:project-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/project/Dockerfile
+    container_name: cratedesk-project
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: project_service
+      DB_SSLMODE: disable
+      PORT: "8003"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      NOTIFICATION_SERVICE_CREDENTIAL: ${NOTIFICATION_SERVICE_CREDENTIAL:-}
+      AUDIT_SERVICE_URL: http://audit:8017
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.project.rule=PathPrefix(`/api/v1/projects`) || PathPrefix(`/api/v1/packlists`) || PathPrefix(`/api/v1/reservations`) || PathPrefix(`/api/v1/tasks`)"
+      - "traefik.http.services.project.loadbalancer.server.port=8003"
+
+  # =============================================================================
+  # Customer Service (Port 8019)
+  # =============================================================================
+  customer:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:customer-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/customer/Dockerfile
+    container_name: cratedesk-customer
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: customer_service
+      DB_SSLMODE: disable
+      PORT: "8019"
+      PROJECT_BASE_URL: http://cratedesk-project:8003
+      INVOICE_BASE_URL: http://cratedesk-invoice:8006
+      # Webshop: Firmendaten, Artikel, Fotos, Hinweise und E-Mails; ohne Schlüssel bleibt er geschlossen
+      AUTH_BASE_URL: http://auth:8001
+      INVENTORY_BASE_URL: http://cratedesk-inventory:8002
+      DOCUMENT_BASE_URL: http://cratedesk-document:8007
+      NOTIFICATION_BASE_URL: http://cratedesk-notification:8015
+      TRANSPORT_BASE_URL: http://cratedesk-transport:8011
+      NOTIFICATION_SERVICE_CREDENTIAL: ${NOTIFICATION_SERVICE_CREDENTIAL:-}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.customer.rule=PathPrefix(`/api/v1/customers`) || PathPrefix(`/api/v1/contacts`) || PathPrefix(`/api/v1/shop`) || PathPrefix(`/api/v1/public/shop`)"
+      - "traefik.http.services.customer.loadbalancer.server.port=8019"
+
+  # =============================================================================
+  # Scanner Service (Port 8004)
+  # =============================================================================
+  scanner:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:scanner-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/scanner/Dockerfile
+    container_name: cratedesk-scanner
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: scanner_service
+      DB_SSLMODE: disable
+      PORT: "8004"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.scanner.rule=Path(`/api/v1/scanner`) || PathPrefix(`/api/v1/scanner/`)"
+      - "traefik.http.services.scanner.loadbalancer.server.port=8004"
+
+  # =============================================================================
+  # Warehouse Service (Port 8005)
+  # =============================================================================
+  warehouse:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:warehouse-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/warehouse/Dockerfile
+    container_name: cratedesk-warehouse
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: warehouse_service
+      DB_SSLMODE: disable
+      PORT: "8005"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      INVENTORY_BASE_URL: http://cratedesk-inventory:8002
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.warehouse.rule=PathPrefix(`/api/v1/warehouses`) || PathPrefix(`/api/v1/zones`) || PathPrefix(`/api/v1/racks`) || PathPrefix(`/api/v1/locations`) || PathPrefix(`/api/v1/movements`) || PathPrefix(`/api/v1/inventory-checks`) || PathPrefix(`/api/v1/warehouse/transfers`)"
+      - "traefik.http.services.warehouse.loadbalancer.server.port=8005"
+
+  # =============================================================================
+  # Document Service (Port 8007)
+  # =============================================================================
+  document:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:document-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/document/Dockerfile
+    container_name: cratedesk-document
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: document_service
+      DB_SSLMODE: disable
+      PORT: "8007"
+      # Der Webshop holt damit die Fotos freigegebener Artikel
+      NOTIFICATION_SERVICE_CREDENTIAL: ${NOTIFICATION_SERVICE_CREDENTIAL:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.document.rule=PathPrefix(`/api/v1/document-templates`) || PathPrefix(`/api/v1/documents`) || PathPrefix(`/api/v1/attachments`) || PathPrefix(`/api/v1/photos`)"
+      - "traefik.http.services.document.loadbalancer.server.port=8007"
+
+  # =============================================================================
+  # Crew Service (Port 8008)
+  # =============================================================================
+  crew:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:crew-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/crew/Dockerfile
+    container_name: cratedesk-crew
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: crew_service
+      DB_SSLMODE: disable
+      PORT: "8008"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      # Hinweise auf neue und geänderte Einsätze
+      NOTIFICATION_SERVICE_CREDENTIAL: ${NOTIFICATION_SERVICE_CREDENTIAL:-}
+      AUDIT_SERVICE_URL: http://audit:8017
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.crew.rule=PathPrefix(`/api/v1/crew`)"
+      - "traefik.http.services.crew.loadbalancer.server.port=8008"
+
+  # =============================================================================
+  # Reporting Service (Port 8016)
+  # =============================================================================
+  reporting:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:reporting-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/reporting/Dockerfile
+    container_name: cratedesk-reporting
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: reporting_service
+      DB_SSLMODE: disable
+      PORT: "8016"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+      # Quellen für die Kennzahlen
+      PROJECT_BASE_URL: http://cratedesk-project:8003
+      INVENTORY_BASE_URL: http://cratedesk-inventory:8002
+      CUSTOMER_BASE_URL: http://cratedesk-customer:8019
+      INVOICE_BASE_URL: http://cratedesk-invoice:8006
+      MAINTENANCE_BASE_URL: http://cratedesk-maintenance:8010
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.reporting.rule=PathPrefix(`/api/v1/report-definitions`) || PathPrefix(`/api/v1/report-snapshots`) || PathPrefix(`/api/v1/dashboard-widgets`) || PathPrefix(`/api/v1/reporting`)"
+      - "traefik.http.services.reporting.loadbalancer.server.port=8016"
+
+  # =============================================================================
+  # Federation Service (Port 8009)
+  # =============================================================================
+  federation:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:federation-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/federation/Dockerfile
+    container_name: cratedesk-federation
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: federation_service
+      DB_SSLMODE: disable
+      PORT: "8009"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+      # Verbindung zu Partnerfirmen: 32 Byte in Base64, schuetzt den eigenen Schluessel in der Datenbank.
+      # scripts/install.sh und scripts/deploy.sh legen ihn an. Ohne ihn sind keine Verbindungen moeglich.
+      FEDERATION_ENCRYPTION_KEY: ${FEDERATION_ENCRYPTION_KEY:-}
+      # true erlaubt Partner im eigenen Netz oder VPN, dort auch ohne https. Sonst nur https im Internet.
+      FEDERATION_ALLOW_PRIVATE: ${FEDERATION_ALLOW_PRIVATE:-false}
+      # Leihe mit Partnern: Bestand, Projekt, Angebot, Kunde, Module und Hinweise der eigenen Firma
+      NOTIFICATION_SERVICE_CREDENTIAL: ${NOTIFICATION_SERVICE_CREDENTIAL:-}
+      NOTIFICATION_BASE_URL: http://cratedesk-notification:8015
+      INVENTORY_BASE_URL: http://cratedesk-inventory:8002
+      PROJECT_BASE_URL: http://cratedesk-project:8003
+      INVOICE_BASE_URL: http://cratedesk-invoice:8006
+      CUSTOMER_BASE_URL: http://cratedesk-customer:8019
+      CREW_BASE_URL: http://cratedesk-crew:8008
+      AUTH_BASE_URL: http://auth:8001
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.federation.rule=PathPrefix(`/api/v1/federation-partners`) || PathPrefix(`/api/v1/federation-connections`) || PathPrefix(`/api/v1/federation-peer`) || PathPrefix(`/api/v1/federation-lending`) || PathPrefix(`/api/v1/federation-loans`) || PathPrefix(`/api/v1/federation-requests`)"
+      - "traefik.http.services.federation.loadbalancer.server.port=8009"
+
+  # =============================================================================
+  # Maintenance Service (Port 8010)
+  # =============================================================================
+  maintenance:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:maintenance-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/maintenance/Dockerfile
+    container_name: cratedesk-maintenance
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: maintenance_service
+      INVENTORY_BASE_URL: http://cratedesk-inventory:8002
+      CREW_BASE_URL: http://cratedesk-crew:8008
+      DB_SSLMODE: disable
+      PORT: "8010"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      # Tägliche Hinweise auf fällige Prüfungen
+      NOTIFICATION_SERVICE_CREDENTIAL: ${NOTIFICATION_SERVICE_CREDENTIAL:-}
+      AUDIT_SERVICE_URL: http://audit:8017
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.maintenance.rule=PathPrefix(`/api/v1/maintenance-schedules`) || PathPrefix(`/api/v1/maintenance-tasks`) || PathPrefix(`/api/v1/maintenance/echeck`) || PathPrefix(`/api/v1/maintenance/dashboard`) || PathPrefix(`/api/v1/maintenance/holds`)"
+      - "traefik.http.services.maintenance.loadbalancer.server.port=8010"
+
+  # =============================================================================
+  # Transport Service (Port 8011)
+  # =============================================================================
+  transport:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:transport-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/transport/Dockerfile
+    container_name: cratedesk-transport
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: transport_service
+      DB_SSLMODE: disable
+      # Verschluesselt den Zugang zum Routendienst (Einstellungen -> Routenplanung).
+      SMTP_ENCRYPTION_KEY: ${SMTP_ENCRYPTION_KEY:?Dauerhaften 32-Byte-Schluessel in Base64 setzen}
+      ROUTE_API_URL: ${ROUTE_API_URL:-https://api.heigit.org}
+      # Entfernung fuer Lieferkosten im Webshop; ohne Schluessel bleiben sie auf Anfrage
+      NOTIFICATION_SERVICE_CREDENTIAL: ${NOTIFICATION_SERVICE_CREDENTIAL:-}
+      PORT: "8011"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.transport.rule=PathPrefix(`/api/v1/vehicles`) || PathPrefix(`/api/v1/transport-orders`)"
+      - "traefik.http.services.transport.loadbalancer.server.port=8011"
+
+  # =============================================================================
+  # Insurance Service (Port 8012)
+  # =============================================================================
+  insurance:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:insurance-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/insurance/Dockerfile
+    container_name: cratedesk-insurance
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: insurance_service
+      DB_SSLMODE: disable
+      PORT: "8012"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.insurance.rule=PathPrefix(`/api/v1/insurance-policies`) || PathPrefix(`/api/v1/insurance-claims`) || PathPrefix(`/api/v1/insurance-summary`)"
+      - "traefik.http.services.insurance.loadbalancer.server.port=8012"
+
+  # =============================================================================
+  # Workflow Service (Port 8013)
+  # =============================================================================
+  workflow:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:workflow-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/workflow/Dockerfile
+    container_name: cratedesk-workflow
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: workflow_service
+      DB_SSLMODE: disable
+      PORT: "8013"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      # Gemeinsames Geheimnis (mind. 32 Zeichen), mit dem andere Dienste Benachrichtigungen anlegen dürfen.
+      NOTIFICATION_SERVICE_CREDENTIAL: ${NOTIFICATION_SERVICE_CREDENTIAL:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.workflow.rule=PathPrefix(`/api/v1/workflow-definitions`) || PathPrefix(`/api/v1/workflow-instances`) || PathPrefix(`/api/v1/workflow-templates`)"
+      - "traefik.http.services.workflow.loadbalancer.server.port=8013"
+
+  # =============================================================================
+  # AI Service (Port 8014)
+  # =============================================================================
+  ai:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:ai-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/ai/Dockerfile
+    container_name: cratedesk-ai
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: ai_service
+      AI_API_KEY: "${AI_API_KEY:-}"
+      AI_MODEL: "${AI_MODEL:-}"
+      AI_ENABLED: "${AI_ENABLED:-false}"
+      AI_MODEL_NAME: "${AI_MODEL_NAME:-}"
+      OLLAMA_BASE_URL: "${OLLAMA_BASE_URL:-}"
+      DB_SSLMODE: disable
+      PORT: "8014"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ai.rule=PathPrefix(`/api/v1/ai-predictions`) || PathPrefix(`/api/v1/ai-suggestions`) || PathPrefix(`/api/v1/ai-training-data`) || PathPrefix(`/api/v1/ai`)"
+      - "traefik.http.services.ai.loadbalancer.server.port=8014"
+
+  # =============================================================================
+  # Notification Service (Port 8015)
+  # =============================================================================
+  notification:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:notification-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/notification/Dockerfile
+    container_name: cratedesk-notification
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: notification_service
+      DB_SSLMODE: disable
+      PORT: "8015"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      # Gemeinsames Geheimnis (mind. 32 Zeichen), mit dem andere Dienste Benachrichtigungen anlegen dürfen.
+      NOTIFICATION_SERVICE_CREDENTIAL: ${NOTIFICATION_SERVICE_CREDENTIAL:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+      AUTH_INTERNAL_URL: http://auth:8001
+      MAIL_SERVICE_CREDENTIAL: ${MAIL_SERVICE_CREDENTIAL:?Internes Mail-Service-Secret setzen}
+      # Verschluesselt die Passwoerter der Postfaecher; derselbe Schluessel wie im Auth-Service.
+      SMTP_ENCRYPTION_KEY: ${SMTP_ENCRYPTION_KEY:?Dauerhaften 32-Byte-Schluessel in Base64 setzen}
+      # Interne Mailserver sind gesperrt, ausser sie stehen hier (CIDR oder IP, mit Komma getrennt).
+      MAIL_ALLOWED_PRIVATE_NETWORKS: ${MAIL_ALLOWED_PRIVATE_NETWORKS:-}
+      # Abstand der automatischen Abrufe, z. B. 2m.
+      MAIL_SYNC_INTERVAL: ${MAIL_SYNC_INTERVAL:-2m}
+      PROJECT_BASE_URL: http://cratedesk-project:8003
+      # Quelle für den täglichen Hinweis auf überfällige Rückgaben
+      REPORTING_BASE_URL: http://cratedesk-reporting:8016
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.notification.rule=PathPrefix(`/api/v1/notifications`) || PathPrefix(`/api/v1/notification-preferences`) || PathPrefix(`/api/v1/email`) || PathPrefix(`/api/v1/mail`)"
+      - "traefik.http.services.notification.loadbalancer.server.port=8015"
+
+  # =============================================================================
+  # Audit Service (Port 8017)
+  # =============================================================================
+  audit:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:audit-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/audit/Dockerfile
+    container_name: cratedesk-audit
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: audit_service
+      DB_SSLMODE: disable
+      PORT: "8017"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.audit.rule=PathPrefix(`/api/v1/audit-logs`) || PathPrefix(`/api/v1/audit-policies`)"
+      - "traefik.http.services.audit.loadbalancer.server.port=8017"
+
+  # =============================================================================
+  # Expense Service (Port 8018)
+  # =============================================================================
+  expense:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:expense-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/expense/Dockerfile
+    container_name: cratedesk-expense
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: expense_service
+      DB_SSLMODE: disable
+      PORT: "8018"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      AUDIT_SERVICE_URL: http://audit:8017
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.expense.rule=PathPrefix(`/api/v1/expense-categories`) || PathPrefix(`/api/v1/expenses`)"
+      - "traefik.http.services.expense.loadbalancer.server.port=8018"
+
+  # =============================================================================
+  # Invoice Service (Port 8006)
+  # =============================================================================
+  invoice:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:invoice-${CRATEDESK_VERSION:-local}
+    build:
+      context: .
+      dockerfile: services/invoice/Dockerfile
+    container_name: cratedesk-invoice
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:-cratedesk}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: invoice_service
+      DB_SSLMODE: disable
+      PORT: "8006"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      JWT_PUBLIC_KEY_PATH: /app/keys/public.pem
+      # Hinweise auf Kundenantworten und überfällige Rechnungen
+      NOTIFICATION_SERVICE_CREDENTIAL: ${NOTIFICATION_SERVICE_CREDENTIAL:-}
+      AUDIT_SERVICE_URL: http://audit:8017
+      CORS_ORIGINS: ${CORS_ORIGINS:-${PUBLIC_APP_URL}}
+      # Firmendaten, E-Mail-Versand und Adresse für Kundenlinks in Angeboten
+      AUTH_BASE_URL: http://auth:8001
+      NOTIFICATION_BASE_URL: http://cratedesk-notification:8015
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-}
+    volumes:
+      - ./keys/public.pem:/app/keys/public.pem:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.invoice.rule=PathPrefix(`/api/v1/invoices`) || PathPrefix(`/api/v1/quotes`) || PathPrefix(`/api/v1/dunning`) || PathPrefix(`/api/v1/banking`) || PathPrefix(`/api/v1/export`) || PathPrefix(`/api/v1/public/quotes`)"
+      - "traefik.http.services.invoice.loadbalancer.server.port=8006"
+
+  # =============================================================================
+  # Frontend (React + Vite, served by nginx)
+  # =============================================================================
+  frontend:
+    image: ${CRATEDESK_IMAGE:-ghcr.io/jeckersberger/cratedesk}:frontend-${CRATEDESK_VERSION:-local}
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cratedesk-frontend
+    restart: unless-stopped
+    volumes:
+      # Updates der Scanner-App, abgelegt von scripts/publish-scanner.sh
+      - ./scanner-releases:/srv/scanner-app:ro
+    networks:
+      - cratedesk
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=PathPrefix(`/`)"
+      - "traefik.http.routers.frontend.priority=1"
+      - "traefik.http.services.frontend.loadbalancer.server.port=80"
+
+# =============================================================================
+# Volumes
+# =============================================================================
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  backup_data:
+    driver: local
+  # Bleibt leer, solange BACKUP_COPY_PATH nicht gesetzt ist.
+  backup_copy:
+    driver: local
+
+# =============================================================================
+# Netzwerk
+# =============================================================================
+networks:
+  cratedesk:
+    name: cratedesk
+    driver: bridge

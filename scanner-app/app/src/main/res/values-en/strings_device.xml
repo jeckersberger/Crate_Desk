@@ -1,0 +1,33 @@
+<resources>
+    <string name="rfid_untagged_only">Devices without a tag</string>
+    <string name="rfid_all_devices">All devices</string>
+    <string name="rfid_untagged_none">No device without a tag found.</string>
+    <string name="rfid_untagged_more">Find more</string>
+    <string name="rfid_no_device_found">No device found. Please change the search.</string>
+    <string name="device_location">Location</string>
+    <string name="device_stock_total">Stock: %1$d, available: %2$d</string>
+    <string name="device_project">Current project</string>
+    <string name="device_no_project">Not issued at the moment</string>
+    <string name="device_project_line">%1$s · quantity %2$d</string>
+    <string name="device_project_line_until">%1$s · quantity %2$d · until %3$s</string>
+    <string name="device_next_check">Next check</string>
+    <string name="device_electrical_check">Electrical check</string>
+    <string name="device_check_due">%1$s: %2$s</string>
+    <string name="device_check_overdue">%1$s: overdue since %2$s</string>
+    <string name="device_no_check">No check entered</string>
+    <string name="device_last_check_failed">Last electrical check failed</string>
+    <string name="device_part_failed">Could not be loaded</string>
+    <string name="device_blocked">Blocked: %1$s</string>
+    <string name="device_notes">Note</string>
+    <string name="device_serial">Serial number</string>
+    <string name="own_device">Your own device</string>
+    <string name="on_loan_from">Device on loan from %1$s</string>
+    <string name="loaned_device_name">%1$s (on loan from %2$s)</string>
+    <string name="loaned_until">Loaned device, available until %1$s</string>
+    <string name="which_device">Which device is it?</string>
+    <string name="which_device_hint">This code belongs to several devices. Please tap the device you are holding.</string>
+    <string name="no_device_chosen">No device was selected. Please scan again.</string>
+    <string name="loaned_device_not_counted">This is a loaned device. Loaned devices are not part of the stocktake.</string>
+    <string name="loaned_device_keeps_tag">This is a device on loan from %1$s. Its RFID tag comes from the partner and is not changed here.</string>
+    <string name="code_shared_not_booked">The code belongs to several devices. Not booked, please scan the device again and select it.</string>
+</resources>

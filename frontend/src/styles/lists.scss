@@ -1,0 +1,43 @@
+// Kennzahlen und Filterzeile über Listen, auf allen Seiten gleich.
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: var(--spacing-3);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3) var(--spacing-4);
+
+  .filter-group:has(input) { flex: 1 1 260px; }
+}
+
+.filter-group { display: flex; align-items: center; gap: var(--spacing-2); min-width: 0; }
+.filter-label { font-size: var(--font-size-sm); color: var(--color-text-secondary); white-space: nowrap; }
+
+.filter-select {
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--input-height);
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-input);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+
+  &:hover { border-color: var(--color-text-muted); }
+  &:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.15); }
+}
+
+input.filter-select { width: 100%; }
+.filters select.filter-select { width: auto; }
+
+@media (max-width: 600px) {
+  .filters .filter-group { flex: 1 1 100%; }
+  .filters .filter-group .filter-label { flex: 0 0 4.5rem; }
+  .filters .filter-group .filter-select { flex: 1; }
+}

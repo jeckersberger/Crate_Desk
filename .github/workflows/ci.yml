@@ -1,0 +1,163 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (Go)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cratedesk
+          POSTGRES_PASSWORD: testpw
+          POSTGRES_DB: cratedesk
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+
+      - name: Test common package and PostgreSQL migrations
+        working-directory: pkg/common
+        env:
+          TEST_DATABASE_URL: postgres://cratedesk:testpw@localhost:5432/cratedesk?sslmode=disable
+          TEST_REDIS_URL: redis://localhost:6379
+        run: go test ./... -timeout 15m -count=1
+
+      - name: Build all services
+        run: |
+          set -e
+          for dir in services/*/; do
+            if [ -f "$dir/go.mod" ]; then
+              echo "::group::Building $(basename $dir)"
+              (cd "$dir" && go build ./cmd/...)
+              echo "::endgroup::"
+            fi
+          done
+
+      - name: Test all services
+        env:
+          TEST_DATABASE_URL: postgres://cratedesk:testpw@localhost:5432/cratedesk?sslmode=disable
+          TEST_REDIS_URL: redis://localhost:6379
+        run: |
+          set -e
+          total=0
+          passed=0
+          failed_list=""
+          for dir in services/*/; do
+            if [ -f "$dir/go.mod" ]; then
+              svc=$(basename "$dir")
+              total=$((total + 1))
+              echo "::group::Testing $svc"
+              if (cd "$dir" && go test ./... -timeout 15m -count=1); then
+                passed=$((passed + 1))
+              else
+                failed_list="$failed_list $svc"
+              fi
+              echo "::endgroup::"
+            fi
+          done
+          failed=$((total - passed))
+          echo "TOTAL=$total" >> "$GITHUB_ENV"
+          echo "PASSED=$passed" >> "$GITHUB_ENV"
+          echo "FAILED=$failed" >> "$GITHUB_ENV"
+          echo "FAILED_LIST=$failed_list" >> "$GITHUB_ENV"
+          if [ -n "$failed_list" ]; then
+            echo "::error::Tests failed in:$failed_list"
+            exit 1
+          fi
+
+      - name: Test summary (backend)
+        if: always()
+        run: |
+          echo "## Backend Test Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Metric | Count |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|--------|-------|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Total services | ${TOTAL:-0} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Passed | ${PASSED:-0} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Failed | ${FAILED:-0} |" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "${FAILED_LIST}" ]; then
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "**Failed services:**${FAILED_LIST}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  operations:
+    name: Gateway routes, backup and restore
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gateway, services and frontend use the same API paths
+        run: python3 scripts/check_routes.py
+      - name: Backup and restore rehearsal
+        run: bash scripts/test_restore.sh
+
+  scanner:
+    name: Scanner-App (Android)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Test and build
+        working-directory: scanner-app
+        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug
+
+  frontend:
+    name: Frontend (React)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: cd frontend && npm ci
+
+      - name: TypeScript check
+        run: cd frontend && npx tsc --noEmit
+
+      - name: Install browser for contract tests
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser contract tests
+        working-directory: frontend
+        run: npx playwright test --workers=2
+
+      - name: Lint
+        run: cd frontend && npm run lint
+
+      - name: Build
+        run: cd frontend && npm run build
+
+      - name: Production offline shell tests
+        working-directory: frontend
+        run: npx playwright test --config config/playwright.offline.config.ts
+
+      - name: Frontend summary
+        if: always()
+        run: |
+          echo "## Frontend Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "- TypeScript check: completed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Lint: completed" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Build: completed" >> "$GITHUB_STEP_SUMMARY"

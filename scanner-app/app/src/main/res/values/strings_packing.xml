@@ -1,0 +1,36 @@
+<resources>
+    <string name="offline_code_unknown">Keine Verbindung. Dieser Code steht auf keiner gespeicherten Packliste.</string>
+    <string name="cached_notice">Keine Verbindung. Gespeicherter Stand: %1$s</string>
+    <string name="load_again">Neu laden</string>
+    <string name="additional_title">Zusätzlich mitnehmen?</string>
+    <string name="additional_text">„%1$s“ ist in diesem Projekt nicht offen. Ein Stück zum Projekt hinzufügen und mitnehmen?</string>
+    <string name="additional_take">Mitnehmen</string>
+    <string name="additional_not_added">Gerät nicht zum Projekt hinzugefügt (%1$d)</string>
+    <string name="additional_needs_office">Ihr Konto darf das Projekt nicht ändern. Bitte das Gerät im Büro zum Projekt hinzufügen lassen.</string>
+    <string name="additional_needs_connection">Keine Verbindung. Zusätzliche Geräte brauchen eine Verbindung zum Server. Bitte wiederholen.</string>
+    <string name="booking_set_aside">Buchung gespeichert. Sie wird gesendet, sobald der Server erreichbar ist.</string>
+    <string name="park_hint">Die Buchung wird gesendet, sobald der Server erreichbar ist. Sie können weiterarbeiten.</string>
+    <string name="stored_offline">Ohne Netz gespeichert</string>
+    <string name="send_now">Jetzt senden</string>
+    <string name="park_booking">Nächstes Projekt</string>
+    <string name="quantity_no_longer_open">Eine gescannte Menge ist im Projekt nicht mehr offen. Bitte Mengen prüfen.</string>
+    <string name="packing_only_open">Nur offene</string>
+    <string name="packing_by_location">Nach Lagerort</string>
+    <string name="packing_by_name">Nach Name</string>
+    <string name="packing_open">Noch %1$d von %2$d</string>
+    <string name="packing_scanned">Gescannt: %1$d</string>
+    <string name="packing_issued">Schon ausgegeben: %1$d</string>
+    <string name="packing_no_location">Ohne Lagerort</string>
+    <string name="packing_other_shelves">Auch in: %1$s</string>
+    <string name="packing_empty">Für dieses Projekt ist kein Material geplant. Geräte können trotzdem gescannt werden.</string>
+    <string name="packing_all_done">Nichts mehr offen.</string>
+    <string name="checkout_scanned_tab">Gescannt (%1$d)</string>
+    <string name="checkout_nothing_scanned">Noch nichts gescannt. Gerät mit der Scantaste erfassen.</string>
+    <string name="checkout_go_to_scanned">Weiter zum Abschluss (%1$d)</string>
+    <string name="checkout_sources_missing">Lagerort fehlt noch bei: %1$d</string>
+    <string name="no_stock_to_issue">Kein verfügbarer Bestand. Bitte Zustand und Bestand prüfen.</string>
+    <string name="photo_number">Foto %1$d</string>
+    <string name="checkin_scan_hint">Projekt wählen oder ein Gerät scannen.</string>
+    <string name="checkin_nothing_open">In diesem Projekt ist nichts mehr offen.</string>
+    <string name="checkin_still_open">Noch nicht zurück</string>
+</resources>

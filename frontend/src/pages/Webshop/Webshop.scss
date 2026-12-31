@@ -1,0 +1,60 @@
+// Ergänzt modulePage.scss und Finance.scss um die internen Webshop-Seiten.
+.webshop-ui {
+  // Die üblichen Blau- und Rottöne sind auf hellem Grund als Schrift zu blass.
+  --webshop-link: #5EA8FF;
+  --webshop-bad: #FF8A9B;
+  [data-theme='light'] & { --webshop-link: #0057BD; --webshop-bad: #B91C1C; }
+
+  a:not(.btn, .module-tabs a) { color: var(--webshop-link); }
+  .module-tabs a[aria-current='page'] { color: var(--color-text-primary); }
+  small { display: block; color: var(--color-text-secondary); }
+  input[type='checkbox'], input[type='radio'] { flex-shrink: 0; width: 1.15rem; height: 1.15rem; }
+  .is-warning, .module-table .is-warning { color: var(--webshop-bad); }
+  .module-alert .btn { margin-top: var(--spacing-3); }
+  .module-alert ul { margin: var(--spacing-2) 0; padding-left: var(--spacing-5); }
+  summary { cursor: pointer; }
+
+  .webshop-form, .webshop-choice { display: flex; flex-direction: column; gap: var(--spacing-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+  .webshop-form { gap: var(--spacing-5); }
+  .webshop-choice legend { margin-bottom: var(--spacing-3); padding: 0; font-weight: var(--font-weight-semibold); }
+  .webshop-choice label, .webshop-toggle { display: flex; align-items: flex-start; gap: var(--spacing-3); cursor: pointer; }
+  .webshop-link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-3); code { overflow-wrap: anywhere; } }
+
+  .webshop-delivery {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding-left: var(--spacing-4);
+    border-left: 2px solid var(--color-border);
+  }
+  .webshop-zones {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; gap: var(--spacing-3); }
+    .form-group { margin: 0; }
+  }
+
+  .webshop-bulk { align-items: center; }
+  .webshop-all { display: flex; align-items: center; gap: var(--spacing-2); margin-right: auto; cursor: pointer; }
+  .webshop-offer {
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-bg-secondary);
+    list-style: none;
+
+    li { display: flex; align-items: center; gap: var(--spacing-3); padding: var(--spacing-3) var(--spacing-4); border-bottom: 1px solid var(--color-border); }
+    li:last-child { border-bottom: 0; }
+    li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  }
+  .webshop-switch { display: flex; align-items: center; gap: var(--spacing-2); white-space: nowrap; cursor: pointer; }
+}
+@media (max-width: 640px) {
+  .webshop-ui .webshop-offer li { flex-wrap: wrap; > div { flex-basis: calc(100% - 6rem); } .webshop-switch { margin-left: auto; } }
+}

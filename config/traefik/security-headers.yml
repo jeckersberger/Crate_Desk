@@ -1,0 +1,14 @@
+# Sicherheits-Header fuer alle Antworten des Gateways (Oberflaeche und API).
+# Die Content-Security-Policy der Oberflaeche steht in frontend/nginx.conf.
+http:
+  middlewares:
+    security-headers:
+      headers:
+        contentTypeNosniff: true
+        frameDeny: true
+        referrerPolicy: strict-origin-when-cross-origin
+        # Kamera nur fuer das Scannen in CrateDesk selbst.
+        permissionsPolicy: "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
+        # Browser beachten HSTS nur ueber HTTPS; das TLS endet vor Traefik, daher forceSTSHeader.
+        stsSeconds: 31536000
+        forceSTSHeader: true

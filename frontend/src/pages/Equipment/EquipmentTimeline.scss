@@ -1,0 +1,649 @@
+// Alles unter .timelinePage: allgemeine Namen wie .header dürfen andere Seiten nicht verändern.
+.timelinePage {
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  & {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    animation: fadeInUp 0.4s ease-out backwards;
+    height: calc(100vh - 120px);
+    min-height: 0;
+  }
+
+  // ============================================================================
+  // HEADER
+  // ============================================================================
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: var(--spacing-4);
+    border-bottom: 1px solid var(--color-border);
+    flex-shrink: 0;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      gap: var(--spacing-4);
+    }
+  }
+
+  .headerLeft {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+  }
+
+  .title {
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-bold);
+    margin: 0;
+    color: var(--color-text-primary);
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+
+  .headerActions {
+    display: flex;
+    gap: var(--spacing-3);
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  // ============================================================================
+  // TOOLBAR
+  // ============================================================================
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-4);
+    padding: var(--spacing-3) var(--spacing-4);
+    background: var(--glass-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    flex-shrink: 0;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      gap: var(--spacing-3);
+    }
+  }
+
+  .dateNav {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+  }
+
+  .navBtn {
+    background: transparent;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text-primary);
+    padding: var(--spacing-2) var(--spacing-3);
+    border-radius: var(--radius-button);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+
+    &:hover {
+      background-color: rgba(0, 112, 243, 0.06);
+      border-color: var(--color-primary-dark);
+      color: var(--color-primary-text);
+    }
+
+    &Active {
+      background: rgba(0, 112, 243, 0.15);
+      border-color: rgba(0, 112, 243, 0.4);
+      color: var(--color-primary-text);
+    }
+  }
+
+  .dateDisplay {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    min-width: 180px;
+    text-align: center;
+  }
+
+  .zoomToggle {
+    display: flex;
+    flex-shrink: 0;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-button);
+    overflow: hidden;
+  }
+
+  .zoomBtn {
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--color-border-strong);
+    color: var(--color-text-secondary);
+    padding: var(--spacing-2) var(--spacing-3);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    transition: all 0.2s ease;
+
+    &:last-child {
+      border-right: none;
+    }
+
+    &:hover {
+      background-color: rgba(0, 112, 243, 0.06);
+      color: var(--color-primary-text);
+    }
+
+    &Active {
+      background: rgba(0, 112, 243, 0.15);
+      color: var(--color-primary-text);
+    }
+  }
+
+  // ============================================================================
+  // TIMELINE CONTAINER
+  // ============================================================================
+
+  .timelineContainer {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .sidebarColumn {
+    width: 250px;
+    min-width: 250px;
+    border-right: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+    background: var(--glass-bg-strong);
+
+    @media (max-width: 768px) {
+      width: 160px;
+      min-width: 160px;
+    }
+  }
+
+  .sidebarHeader {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    padding: 0 var(--spacing-4);
+    border-bottom: 1px solid var(--color-border);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    background: var(--glass-bg);
+    flex-shrink: 0;
+  }
+
+  .sidebarBody {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 4px;
+    }
+  }
+
+  .categoryGroup {
+    &Header {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-2);
+      padding: var(--spacing-2) var(--spacing-4);
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-bold);
+      color: var(--color-text-secondary);
+      background: rgba(0, 112, 243, 0.04);
+      border-bottom: 1px solid var(--color-border);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+
+      &Dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+    }
+  }
+
+  .equipmentRow {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 0 var(--spacing-4);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.06);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: rgba(0, 112, 243, 0.04);
+    }
+  }
+
+  .equipmentName {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .equipmentStatus {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: var(--spacing-2);
+    flex-shrink: 0;
+  }
+
+  // ============================================================================
+  // GRID AREA
+  // ============================================================================
+
+  .gridArea {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .gridHeader {
+    height: 60px;
+    display: flex;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--glass-bg);
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .gridHeaderInner {
+    display: flex;
+    min-width: max-content;
+  }
+
+  .dayColumn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid rgba(148, 163, 184, 0.06);
+    flex-shrink: 0;
+    padding: var(--spacing-1) 0;
+    user-select: none;
+  }
+
+  .dayName {
+    font-size: 10px;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+  }
+
+  .dayNumber {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+  }
+
+  .dayMonth {
+    font-size: 9px;
+    color: var(--color-text-secondary);
+  }
+
+  .dayColumnWeekend {
+    background-color: rgba(148, 163, 184, 0.04);
+  }
+
+  .dayColumnToday {
+    background-color: rgba(0, 112, 243, 0.06);
+
+    .dayNumber {
+      color: var(--color-primary-text);
+    }
+
+    .dayName {
+      color: var(--color-primary-text);
+    }
+  }
+
+  .gridBody {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+  }
+
+  .gridBodyInner {
+    min-width: max-content;
+    position: relative;
+  }
+
+  .gridRow {
+    height: 40px;
+    display: flex;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.06);
+    position: relative;
+  }
+
+  .gridCell {
+    border-right: 1px solid rgba(148, 163, 184, 0.04);
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .gridCellWeekend {
+    background-color: rgba(148, 163, 184, 0.03);
+  }
+
+  .gridCellToday {
+    background-color: rgba(0, 112, 243, 0.04);
+  }
+
+  .categoryRowHeader {
+    height: 28px;
+    display: flex;
+    background: rgba(0, 112, 243, 0.03);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  // ============================================================================
+  // TODAY LINE
+  // ============================================================================
+
+  .todayLine {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--color-primary);
+    z-index: 5;
+    pointer-events: none;
+    box-shadow: none;
+    animation: pulseGlow 3s ease-in-out infinite;
+  }
+
+  // ============================================================================
+  // BOOKING BARS
+  // ============================================================================
+
+  .bookingBar {
+    position: absolute;
+    top: 4px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding: 0 var(--spacing-2);
+    cursor: pointer;
+    z-index: 3;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    overflow: hidden;
+    white-space: nowrap;
+    min-width: 4px;
+
+    &:hover {
+      transform: scaleY(1.1);
+      z-index: 6;
+    }
+
+    &Label {
+      font-size: 11px;
+      font-weight: var(--font-weight-semibold);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .barReserved {
+    background: #1d5fc4;
+    color: #fff;
+  }
+
+  .barMaintenance {
+    background: #92500a;
+    color: #fff;
+  }
+
+  .barDamaged {
+    background: #b91c1c;
+    color: #fff;
+  }
+
+  .barCheckedOut {
+    background: #047857;
+    color: #fff;
+  }
+
+  // ============================================================================
+  // TOOLTIP
+  // ============================================================================
+
+  .tooltip {
+    position: fixed;
+    z-index: 100;
+    background: var(--glass-bg-strong);
+    border: 1px solid rgba(0, 112, 243, 0.2);
+    border-radius: var(--radius-card);
+    padding: var(--spacing-3) var(--spacing-4);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+    min-width: 200px;
+    max-width: 320px;
+  }
+
+  .tooltipTitle {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    margin: 0 0 var(--spacing-2) 0;
+  }
+
+  .tooltipRow {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    font-size: var(--font-size-xs);
+    margin-bottom: var(--spacing-1);
+
+    &Label {
+      color: var(--color-text-secondary);
+    }
+
+    &Value {
+      color: var(--color-text-primary);
+      font-weight: var(--font-weight-medium);
+    }
+  }
+
+  .tooltipType {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: var(--font-weight-bold);
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-bottom: var(--spacing-2);
+
+    &Reserved {
+      background: rgba(59, 130, 246, 0.2);
+      color: var(--color-primary-text);
+    }
+
+    &Maintenance {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--color-warning-text);
+    }
+
+    &Damaged {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--color-danger-text);
+    }
+
+    &CheckedOut {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--color-success-text);
+    }
+  }
+
+  // ============================================================================
+  // LEGEND
+  // ============================================================================
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-4);
+    align-items: center;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+  }
+
+  .legendItem {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+  }
+
+  .legendDot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .legendReserved {
+    background: var(--color-primary);
+  }
+
+  .legendCheckedOut {
+    background: var(--color-success);
+  }
+
+  .legendMaintenance {
+    background: var(--color-warning);
+  }
+
+  .legendDamaged {
+    background: var(--color-danger);
+  }
+
+  .legendAvailable {
+    background: rgba(148, 163, 184, 0.15);
+    border: 1px dashed rgba(148, 163, 184, 0.3);
+  }
+
+  // ============================================================================
+  // LOADING / EMPTY
+  // ============================================================================
+
+  .loadingState {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  .emptyState {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-3);
+    color: var(--color-text-secondary);
+    padding: var(--spacing-8);
+
+    &Icon {
+      font-size: 48px;
+      opacity: 0.3;
+    }
+
+    &Text {
+      font-size: var(--font-size-base);
+    }
+  }
+
+  // ============================================================================
+  // MOBILE
+  // ============================================================================
+
+  @media (max-width: 768px) {
+    .title {
+      font-size: var(--font-size-2xl);
+    }
+
+    .legend {
+      flex-wrap: wrap;
+      gap: var(--spacing-2);
+    }
+
+    .toolbar {
+      padding: var(--spacing-2) var(--spacing-3);
+    }
+
+    .dateDisplay {
+      min-width: 140px;
+      font-size: var(--font-size-sm);
+    }
+  }
+}

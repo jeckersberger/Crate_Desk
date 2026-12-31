@@ -1,0 +1,58 @@
+<resources>
+    <plurals name="checkout_days_left">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <plurals name="items_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <plurals name="bookings_confirmed">
+        <item quantity="one">%2$s: %1$d booking confirmed</item>
+        <item quantity="other">%2$s: %1$d bookings confirmed</item>
+    </plurals>
+    <plurals name="flightcase_items_inside">
+        <item quantity="one">%2$s · %1$d item belongs inside</item>
+        <item quantity="other">%2$s · %1$d items belong inside</item>
+    </plurals>
+    <plurals name="rejected_closed_rest_booked">
+        <item quantity="one">Rejected items closed. %1$d item is booked; the handover record for it can still be finished.</item>
+        <item quantity="other">Rejected items closed. %1$d items are booked; the handover record for them can still be finished.</item>
+    </plurals>
+    <plurals name="old_scans_without_account">
+        <item quantity="one">%1$d old scan without an account was not sent. Please ask an administrator.</item>
+        <item quantity="other">%1$d old scans without an account were not sent. Please ask an administrator.</item>
+    </plurals>
+    <plurals name="entries_cannot_be_retried">
+        <item quantity="one">%1$d entry cannot be retried; tap “Retry” on the entry for details.</item>
+        <item quantity="other">%1$d entries cannot be retried; tap “Retry” on the entry for details.</item>
+    </plurals>
+    <plurals name="results_on_page">
+        <item quantity="one">%1$d result · page %2$s</item>
+        <item quantity="other">%1$d results · page %2$s</item>
+    </plurals>
+    <plurals name="stock_short_for_projects">
+        <item quantity="one">The stock is no longer enough for %1$d project. Please check the planning.</item>
+        <item quantity="other">The stock is no longer enough for %1$d projects. Please check the planning.</item>
+    </plurals>
+    <plurals name="scan_tags_found">
+        <item quantity="one">%1$d tag found</item>
+        <item quantity="other">%1$d tags found</item>
+    </plurals>
+    <plurals name="pending_scans">
+        <item quantity="one">%1$d pending scan</item>
+        <item quantity="other">%1$d pending scans</item>
+    </plurals>
+    <plurals name="count_lines_become_stock">
+        <item quantity="one">The counted quantity (%1$d line) becomes the new stock. Check differences carefully.</item>
+        <item quantity="other">The counted quantities (%1$d lines) become the new stock. Check differences carefully.</item>
+    </plurals>
+    <plurals name="excluded_scans_count">
+        <item quantity="one">%1$d excluded scan: %2$s</item>
+        <item quantity="other">%1$d excluded scans: %2$s</item>
+    </plurals>
+    <plurals name="rfid_codes_count">
+        <item quantity="one">RFID scan · %1$d code</item>
+        <item quantity="other">RFID scan · %1$d codes</item>
+    </plurals>
+</resources>

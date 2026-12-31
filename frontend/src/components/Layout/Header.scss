@@ -1,0 +1,225 @@
+@import '../../styles/variables.scss';
+
+// ============================================================================
+// TOPBAR -- Minimal 48px header (Linear/Vercel style)
+// ============================================================================
+.topbar {
+  height: var(--topbar-h, 48px);
+  background-color: var(--color-bg-secondary);
+  border-bottom: 1px solid var(--color-border);
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--spacing-4);
+  gap: var(--spacing-3);
+  flex-shrink: 0;
+
+  &__left {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__right {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    flex-shrink: 0;
+  }
+}
+
+// ============================================================================
+// BREADCRUMB
+// ============================================================================
+.topbar__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  font-size: var(--font-size-sm);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.topbar__breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  white-space: nowrap;
+}
+
+.topbar__breadcrumb-item:last-child { min-width: 0; }
+
+.topbar__breadcrumb-sep {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+  margin: 0 2px;
+}
+
+.topbar__breadcrumb-link {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  padding: 0;
+  transition: color var(--transition-fast);
+
+  &:hover {
+    color: var(--color-text-primary);
+  }
+}
+
+.topbar__breadcrumb-current {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+// ============================================================================
+// SEARCH PILL
+// ============================================================================
+.topbar__search-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-3);
+  height: 2rem;
+  background: var(--color-bg-tertiary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+
+  &:hover {
+    border-color: var(--color-border-strong);
+    color: var(--color-text-secondary);
+  }
+}
+
+.topbar__search-text {
+  @media (max-width: 640px) {
+    display: none;
+  }
+}
+
+.topbar__search-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-primary);
+  color: var(--color-text-muted);
+  font-size: 0.65rem;
+  font-family: var(--font-sans);
+  line-height: 1.4;
+
+  @media (max-width: 640px) {
+    display: none;
+  }
+}
+
+// ============================================================================
+// "+ NEU" BUTTON & DROPDOWN
+// ============================================================================
+.topbar__new-wrapper {
+  position: relative;
+}
+
+.topbar__new-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  padding: var(--spacing-1) var(--spacing-3);
+  height: 2rem;
+  background: var(--accent, #0070F3);
+  border: none;
+  border-radius: var(--radius, 6px);
+  color: #fff;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  white-space: nowrap;
+
+  &:hover {
+    background: var(--accent-hover, #0060D0);
+  }
+}
+
+.topbar__new-menu {
+  position: absolute;
+  top: calc(100% + var(--spacing-1));
+  right: 0;
+  min-width: 200px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius, 6px);
+  box-shadow: var(--shadow-dropdown);
+  z-index: var(--z-dropdown);
+  padding: var(--spacing-1);
+  animation: topbarMenuFadeIn 0.12s ease-out;
+}
+
+.topbar__new-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: none;
+  background: none;
+  border-radius: var(--radius, 6px);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+
+  &:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+  }
+}
+
+@keyframes topbarMenuFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+// ============================================================================
+// MOBILE
+// ============================================================================
+@media (max-width: 768px) {
+  .topbar {
+    padding: 0 var(--spacing-3);
+  }
+
+  .topbar__new-btn span {
+    display: none;
+  }
+
+  // Nur die aktuelle Seite; der ganze Pfad passt am Handy nicht in die Zeile.
+  .topbar__breadcrumb-item:not(:last-child),
+  .topbar__breadcrumb-sep {
+    display: none;
+  }
+
+  .topbar__breadcrumb-item {
+    min-width: 0;
+  }
+
+  .topbar__breadcrumb-current {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

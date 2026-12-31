@@ -1,0 +1,19 @@
+.equipmentAvailability {
+  margin-top: 24px;
+  header { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: start; gap: 12px; }
+  h2, h3 { margin: 0 0 12px; }
+  p { line-height: 1.5; }
+  button, input { font: inherit; padding: 8px; border: 1px solid #aab8c9; border-radius: 4px; color: inherit; background: var(--color-bg-primary, white); }
+  button { cursor: pointer; } button:disabled { opacity: .5; } button:focus-visible, input:focus-visible { outline: 2px solid #245faa; outline-offset: 2px; }
+  .availabilityControls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) auto; gap: 12px; align-items: end; margin: 20px 0 10px; }
+  label { display: flex; flex-direction: column; gap: 5px; } input { min-width: 0; width: 100%; }
+  .availabilityNote { color: var(--color-text-secondary,#52647a); font-size: 13px; }
+  .availabilityNavigation { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin: 18px 0; }
+  .availabilitySummary { padding: 14px; border-left: 3px solid; display: grid; gap: 6px; }
+  .isEnough { background: #edf5ef; color: #225839; border-color: #6d9a7c; } .isShort { background: #fff4e5; color: #754518; border-color: #bf8742; } .isPartly { background: #eaf2fc; color: #1f4a80; border-color: #6b93c4; } .isUnknown { background: #f1f3f5; color: #52647a; border-color: #aab8c9; }
+  .availabilityFigures { display: grid; grid-template-columns: repeat(auto-fit,minmax(130px,1fr)); gap: 14px; margin: 18px 0; } dt { font-size: 13px; } dd { margin: 5px 0 0; font-weight: 600; font-size: 20px; }
+  .availabilityMonths { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,390px),1fr)); gap: 24px; margin: 24px 0; }
+  .availabilityDayGrid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; text-align: center; } .availabilityWeekday { font-size: 12px; padding: 5px 0; } .availabilityDayGrid button { display: grid; gap: 4px; padding: 8px 2px; min-height: 64px; font-size: 13px; } .availabilityDayGrid button[aria-pressed=true] { outline: 2px solid #245faa; outline-offset: 0; } .availabilityDayGrid small { font-size: 10px; }
+  .availabilityBookings { overflow-x: auto; } table { border-collapse: collapse; width: 100%; text-align: left; } th, td { padding: 10px; border-bottom: 1px solid #dfe4eb; vertical-align: top; } th { text-transform: none; } td small { overflow-wrap: anywhere; } [role=alert] { color: #a52b25; }
+  @media(max-width:600px) { .availabilityControls { grid-template-columns: 1fr 1fr; } .availabilityNavigation strong { order: -1; width: 100%; } .availabilityDayGrid button { font-size: 11px; } }
+}

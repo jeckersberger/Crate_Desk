@@ -1,0 +1,56 @@
+// Bausteine für Einsätze, die auch außerhalb der Crew-Seiten vorkommen.
+.assignment-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+
+  background: rgba(107, 114, 128, 0.15);
+  color: var(--color-text-primary);
+  white-space: nowrap;
+
+  &--confirmed, &--active { background: rgba(0, 200, 83, 0.15); }
+  &--planned { background: rgba(245, 166, 35, 0.18); }
+  &--cancelled { background: rgba(255, 59, 92, 0.15); }
+}
+
+.assignment-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+
+  select {
+    max-width: 100%;
+    padding: var(--spacing-1) var(--spacing-2);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+    font: inherit;
+    font-size: var(--font-size-xs);
+  }
+}
+
+.crew-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
+.crew-check {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: var(--font-size-sm);
+}
+
+.crew-past summary {
+  margin-bottom: var(--spacing-4);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}

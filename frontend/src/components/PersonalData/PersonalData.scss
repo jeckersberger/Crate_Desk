@@ -1,0 +1,68 @@
+.personal-data {
+  overflow-wrap: anywhere;
+
+  > section {
+    flex: none;
+  }
+
+  section,
+  form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+  }
+
+  section + section {
+    padding-top: var(--spacing-5);
+    border-top: 1px solid var(--color-border);
+  }
+
+  form,
+  .form-group,
+  .module-alert,
+  details {
+    width: 100%;
+  }
+
+  // Der Name zählt mit Groß- und Kleinschreibung und muss so zu lesen sein.
+  .form-label {
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
+  h3,
+  h4 {
+    margin: 0;
+    font-size: var(--font-size-base);
+  }
+
+  h4 {
+    font-size: var(--font-size-sm);
+  }
+
+  ul {
+    margin: var(--spacing-1) 0 0;
+    padding-left: var(--spacing-5);
+    font-size: var(--font-size-sm);
+  }
+
+  li small {
+    display: block;
+    color: var(--color-text-secondary);
+  }
+
+  summary {
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+  }
+
+  &__found {
+    columns: 2;
+    width: 100%;
+
+    @media (max-width: 480px) {
+      columns: 1;
+    }
+  }
+}

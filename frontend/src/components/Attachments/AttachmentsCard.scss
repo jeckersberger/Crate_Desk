@@ -1,0 +1,44 @@
+.attachments-card {
+  margin-top: var(--spacing-4);
+  padding: var(--padding-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--glass-bg);
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    margin-bottom: var(--spacing-3);
+
+    h3 { display: flex; align-items: center; gap: var(--spacing-2); margin: 0; font-size: 1rem; }
+
+    label { position: relative; display: inline-flex; align-items: center; gap: var(--spacing-2); cursor: pointer; }
+    label:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  }
+
+  &__label {
+    margin-bottom: var(--spacing-3);
+
+    p { margin: 0 0 var(--spacing-2); overflow-wrap: anywhere; }
+    .btn { margin-right: var(--spacing-2); }
+  }
+
+  &__busy { opacity: 0.6; pointer-events: none; }
+  &__hint { margin: 0; color: var(--color-text-muted); font-size: var(--font-size-sm); }
+  &__error { color: var(--color-danger-text); font-size: var(--font-size-sm); }
+
+  &__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li { display: flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-2) 0; border-top: 1px solid var(--color-border); }
+    li > div { flex: 1; min-width: 0; }
+    strong, span { display: block; overflow-wrap: anywhere; }
+    span { color: var(--color-text-muted); font-size: var(--font-size-xs); }
+  }
+}

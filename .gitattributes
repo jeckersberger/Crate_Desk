@@ -1,0 +1,7 @@
+# Skripte laufen in Linux-Containern und auf dem Server: immer LF.
+*.sh text eol=lf
+*.awk text eol=lf
+*.py text eol=lf
+Dockerfile text eol=lf
+gradlew text eol=lf
+*.ps1 text eol=lf

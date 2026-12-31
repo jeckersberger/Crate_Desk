@@ -1,0 +1,456 @@
+// CrateDesk: Grundwerte für Farben, Schrift und Abstände.
+// Eine Akzentfarbe (Blau). Grün, Gelb und Rot stehen nur für einen Zustand.
+
+:root, [data-theme="dark"] {
+  // ============================================================================
+  // NEW THEME TOKENS (Linear/Vercel style)
+  // ============================================================================
+  --bg: #0E1116;
+  --surface: #161A21;
+  --surface-hover: #1C212A;
+  --border: #2A303B;
+  --text: #E8EBF0;
+  --text-secondary: #A9B2C0;
+  --text-muted: #8D97A6;
+  --accent: #0070F3;
+  --accent-hover: #0060D0;
+  --warning: #F5A623;
+  --success: #00C853;
+  --danger: #FF3B5C;
+  --sidebar-w: 232px;
+  --sidebar-w-collapsed: 56px;
+  --topbar-h: 52px;
+  --radius: 8px;
+
+  // ============================================================================
+  // COLORS - Primary Palette (mapped to accent)
+  // ============================================================================
+  --color-primary: #0070F3;
+  --color-primary-light: #3291FF;
+  --color-primary-dark: #0060D0;
+  --color-primary-50: #EBF5FF;
+  --color-primary-100: #CCE4FF;
+  --color-primary-200: #99C9FF;
+  --color-primary-300: #66ADFF;
+  --color-primary-400: #3291FF;
+  --color-primary-500: #0070F3;
+  --color-primary-600: #005CC5;
+  --color-primary-700: #004999;
+  --color-primary-800: #00366D;
+  --color-primary-900: #002347;
+
+  // Accent Colors
+  --color-accent: #0070F3;
+  --color-accent-light: #3291FF;
+  --color-accent-dark: #0060D0;
+
+  --color-success: #00C853;
+  --color-success-light: #34D399;
+  --color-success-dark: #059669;
+  --color-warning: #F5A623;
+  --color-warning-light: #FBBF24;
+  --color-warning-dark: #D97706;
+  --color-danger: #FF3B5C;
+  --color-danger-light: #FF6B81;
+  --color-danger-dark: #DC2626;
+  --color-info: #0070F3;
+  --color-info-light: #3291FF;
+  --color-info-dark: #0060D0;
+
+  // Farbige Schrift: im jeweiligen Design lesbar (mindestens 4,5:1), anders als die Flächenfarben
+  --color-primary-text: #5AA9FF;
+  --color-info-text: #5AA9FF;
+  --color-success-text: #34D399;
+  --color-warning-text: #FBBF24;
+  --color-danger-text: #FB8593;
+  --color-violet-text: #A78BFA;
+
+  // Neutral Colors
+  --color-white: #ffffff;
+  --color-gray-50: #FAFAFA;
+  --color-gray-100: #F5F5F5;
+  --color-gray-200: #E5E5E5;
+  --color-gray-300: #D4D4D4;
+  --color-gray-400: #A1A1AA;
+  --color-gray-500: #71717A;
+  --color-gray-600: #52525B;
+  --color-gray-700: #3F3F46;
+  --color-gray-800: #27272A;
+  --color-gray-850: #1E1E1E;
+  --color-gray-900: #18181B;
+  --color-gray-950: #0A0A0A;
+
+  // ============================================================================
+  // DARK MODE (Default)
+  // ============================================================================
+  --color-bg-primary: #0E1116;
+  --color-bg-secondary: #161A21;
+  --color-bg-tertiary: #1C212A;
+  --color-bg-elevated: #222833;
+  --color-bg-hover: rgba(255, 255, 255, 0.05);
+  --color-text-primary: #E8EBF0;
+  --color-text-secondary: #A9B2C0;
+  --color-text-muted: #8D97A6;
+  --color-highlight: var(--color-primary-text);
+  --color-border: #2A303B;
+  --color-border-subtle: #212731;
+  --color-border-strong: #3C4553;
+  color-scheme: dark;
+
+  // Das Menü ist in beiden Designs dunkel
+  --nav-bg: #12161D;
+  --nav-hover: #1E2530;
+  --nav-border: #242B36;
+  --nav-text: #B4BDCA;
+  --nav-muted: #8792A2;
+  --nav-strong: #FFFFFF;
+  --nav-active: #0067E0;
+
+  // Glass / Surface backgrounds (dark mode defaults)
+  --glass-bg: #161A21;
+  --glass-bg-strong: #161A21;
+  --glass-bg-intense: #161A21;
+  --glass-bg-subtle: #161A21;
+  --glass-bg-alt: #1C212A;
+  --glass-bg-alt-subtle: #1C212A;
+  --glass-bg-input: #11151B;
+  --glass-bg-input-strong: #11151B;
+  --glass-bg-footer: #1C212A;
+  --glass-bg-overlay: rgba(0, 0, 0, 0.15);
+  --glass-border: #2A303B;
+  --glass-border-subtle: #212731;
+  --glass-shadow: none;
+
+  // Glow effects (subtle)
+  --glow-primary: none;
+  --glow-accent: none;
+  --glow-success: none;
+  --glow-danger: none;
+
+  // ============================================================================
+  // TYPOGRAPHY
+  // ============================================================================
+  --font-sans: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 0.9375rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.625rem;
+  --font-size-4xl: 1.75rem;
+  --font-size-5xl: 2.25rem;
+
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+
+  --letter-spacing-tight: -0.025em;
+  --letter-spacing-normal: 0em;
+  --letter-spacing-wide: 0.05em;
+
+  // ============================================================================
+  // SPACING (4px base)
+  // ============================================================================
+  --spacing-0: 0;
+  --spacing-px: 1px;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-7: 1.75rem;
+  --spacing-8: 2rem;
+  --spacing-9: 2.25rem;
+  --spacing-10: 2.5rem;
+  --spacing-12: 3rem;
+  --spacing-14: 3.5rem;
+  --spacing-16: 4rem;
+  --spacing-20: 5rem;
+  --spacing-24: 6rem;
+  --spacing-28: 7rem;
+  --spacing-32: 8rem;
+
+  --padding-xs: var(--spacing-2);
+  --padding-sm: var(--spacing-3);
+  --padding-md: var(--spacing-4);
+  --padding-lg: var(--spacing-6);
+  --padding-xl: var(--spacing-8);
+
+  --margin-xs: var(--spacing-2);
+  --margin-sm: var(--spacing-3);
+  --margin-md: var(--spacing-4);
+  --margin-lg: var(--spacing-6);
+  --margin-xl: var(--spacing-8);
+
+  // ============================================================================
+  // BORDER RADIUS
+  // ============================================================================
+  --radius-none: 0;
+  --radius-sm: 0.25rem;
+  --radius-base: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-full: 9999px;
+
+  --radius-button: var(--radius-md);
+  --radius-input: var(--radius-md);
+  --radius-card: var(--radius-lg);
+  --radius-modal: var(--radius-lg);
+
+  // ============================================================================
+  // SHADOWS (dark-optimized)
+  // ============================================================================
+  --shadow-none: none;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-base: 0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+
+  --shadow-button: var(--shadow-sm);
+  --shadow-card: none;
+  --shadow-card-hover: none;
+  --shadow-dropdown: var(--shadow-lg);
+  --shadow-modal: var(--shadow-2xl);
+
+  // ============================================================================
+  // TRANSITIONS & ANIMATIONS
+  // ============================================================================
+  --transition-fast: 150ms ease-in-out;
+  --transition-normal: 250ms ease-in-out;
+  --transition-slow: 350ms ease-in-out;
+
+  --easing-linear: linear;
+  --easing-ease-in: cubic-bezier(0.4, 0, 1, 0.5);
+  --easing-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --easing-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  // ============================================================================
+  // Z-INDEX SCALE
+  // ============================================================================
+  --z-hide: -1;
+  --z-base: 0;
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-modal-backdrop: 1040;
+  --z-modal: 1050;
+  --z-popover: 1060;
+  --z-tooltip: 1070;
+  --z-notification: 1080;
+
+  // ============================================================================
+  // COMPONENT TOKENS
+  // ============================================================================
+  --button-height-sm: 1.875rem;
+  --button-height-md: 2.25rem;
+  --button-height-lg: 2.75rem;
+  --button-padding-x: var(--spacing-4);
+  --button-padding-y: var(--spacing-2);
+
+  --input-height: 2.375rem;
+  --input-padding-x: var(--spacing-3);
+  --input-padding-y: var(--spacing-2);
+  --input-border-width: 1px;
+  --input-border-color: var(--color-border-strong);
+
+  --card-padding: var(--spacing-5);
+  --card-border-width: 1px;
+  --card-border-color: var(--color-border);
+
+  --modal-padding: var(--padding-lg);
+  --modal-backdrop-opacity: 0.7;
+
+  --sidebar-width: var(--sidebar-w, 220px);
+  --sidebar-width-collapsed: var(--sidebar-w-collapsed, 56px);
+
+  --header-height: var(--topbar-h, 48px);
+}
+
+// ============================================================================
+// LIGHT MODE (opt-in override via data-theme or class)
+// ============================================================================
+[data-theme="light"],
+:root.light-mode {
+  --bg: #F3F5F8;
+  --surface: #FFFFFF;
+  --surface-hover: #F5F7FA;
+  --border: #E1E5EB;
+  --text: #10151D;
+  --text-secondary: #56606F;
+  --text-muted: #626B7A;
+  --accent: #0070F3;
+  --warning: #F59E0B;
+  --success: #10B981;
+  --danger: #EF4444;
+
+  --color-bg-primary: #F3F5F8;
+  --color-bg-secondary: #FFFFFF;
+  --color-bg-tertiary: #F5F7FA;
+  --color-bg-elevated: #FFFFFF;
+  --color-bg-hover: rgba(16, 24, 40, 0.045);
+  --color-text-primary: #10151D;
+  --color-text-secondary: #56606F;
+  --color-text-muted: #626B7A;
+  --color-highlight: var(--color-primary-text);
+  --color-border: #E1E5EB;
+  --color-border-subtle: #EDF0F4;
+  --color-border-strong: #C9D0DA;
+  color-scheme: light;
+
+  --color-primary: #0070F3;
+  --color-primary-light: #3291FF;
+  --color-primary-dark: #0060D0;
+
+  // Farbige Schrift: im jeweiligen Design lesbar (mindestens 4,5:1), anders als die Flächenfarben
+  --color-primary-text: #005BC4;
+  --color-info-text: #005BC4;
+  --color-success-text: #047857;
+  --color-warning-text: #92500A;
+  --color-danger-text: #B91C1C;
+  --color-violet-text: #6D28D9;
+
+  // Glass / Surface backgrounds (light mode)
+  --glass-bg: #FFFFFF;
+  --glass-bg-strong: #FFFFFF;
+  --glass-bg-intense: #FFFFFF;
+  --glass-bg-subtle: #FFFFFF;
+  --glass-bg-alt: #F5F7FA;
+  --glass-bg-alt-subtle: #F5F7FA;
+  --glass-bg-input: #FFFFFF;
+  --glass-bg-input-strong: #FFFFFF;
+  --glass-bg-footer: #F5F7FA;
+  --glass-bg-overlay: rgba(245, 245, 245, 0.3);
+  --glass-border: #E1E5EB;
+  --glass-border-subtle: #EDF0F4;
+  --glass-shadow: none;
+
+  --glow-primary: none;
+  --glow-accent: none;
+  --glow-success: none;
+  --glow-danger: none;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-base: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+
+  --shadow-card: none;
+  --shadow-card-hover: none;
+
+  --color-gray-950: #10151D;
+}
+
+// Legacy .dark-mode class support (redirect to default since dark IS default)
+:root.dark-mode {
+  color-scheme: dark;
+}
+
+// ============================================================================
+// SCSS MIXINS
+// ============================================================================
+
+@mixin card-glass {
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius, 6px);
+}
+
+@mixin card-hover {
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: var(--color-border-strong);
+  }
+}
+
+@mixin glow($color: #0070F3, $intensity: 0.2) {
+  box-shadow: 0 0 20px rgba($color, $intensity);
+}
+
+@mixin gradient-text {
+  color: var(--color-text-primary);
+}
+
+@mixin page-container {
+  padding: var(--spacing-6) var(--spacing-8);
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+  animation: pageIn 0.3s ease-out;
+
+  @media (max-width: 768px) {
+    padding: var(--spacing-4);
+  }
+}
+
+@mixin mobile-card-list {
+  @media (max-width: 768px) {
+    thead { display: none; }
+    tbody { display: flex; flex-direction: column; gap: var(--spacing-3); }
+    tr {
+      display: flex;
+      flex-direction: column;
+      background: var(--glass-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-4);
+      gap: var(--spacing-2);
+    }
+    td {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--spacing-1) 0;
+      border-bottom: 1px solid var(--color-border-subtle);
+      font-size: var(--font-size-sm);
+      &:last-child { border-bottom: none; }
+    }
+  }
+}
+
+@mixin mobile-full-modal {
+  @media (max-width: 768px) {
+    position: fixed;
+    inset: 0;
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    animation: mobileSheetSlideUp 0.3s ease-out;
+  }
+}
+
+@keyframes mobileSheetSlideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

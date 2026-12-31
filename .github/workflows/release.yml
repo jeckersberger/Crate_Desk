@@ -1,0 +1,84 @@
+# Veröffentlicht eine neue Version, sobald auf main alle Tests bestanden sind und VERSION eine
+# Nummer enthält, die es noch nicht gibt: fertige Pakete für Server und NAS, Tag und Änderungsliste.
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # Nur eigene Uploads auf main, nie Änderungsvorschläge aus fremden Kopien.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Read version
+        id: version
+        run: |
+          version="$(tr -d '[:space:]' <VERSION)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::VERSION ist ungültig: $version"; exit 1; }
+          if git rev-parse --verify --quiet "refs/tags/v$version" >/dev/null; then
+            echo "Version $version ist schon veröffentlicht."
+            exit 0
+          fi
+          awk -v heading="## $version" 'index($0, "## ") == 1 { found = ($0 == heading || index($0, heading " ") == 1); next } found' CHANGELOG.md >notes.md
+          grep -q '^- ' notes.md || { echo "::error::CHANGELOG.md hat keine Änderungen für $version"; exit 1; }
+          echo "new=$version" >>"$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+        if: steps.version.outputs.new
+
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
+        if: steps.version.outputs.new
+
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        if: steps.version.outputs.new
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and publish packages
+        if: steps.version.outputs.new
+        env:
+          CRATEDESK_VERSION: ${{ steps.version.outputs.new }}
+          # Nur zum Lesen von docker-compose.yml nötig, landet in keinem Paket.
+          POSTGRES_PASSWORD: unused
+          REDIS_PASSWORD: unused
+          SMTP_ENCRYPTION_KEY: unused
+          MAIL_SERVICE_CREDENTIAL: unused
+          PUBLIC_APP_URL: http://localhost
+          COMPOSE_PROJECT_NAME: cratedesk
+        run: |
+          services="$(docker compose config --services | grep -vxE 'postgres|redis|traefik')"
+          # shellcheck disable=SC2086
+          docker buildx bake -f docker-compose.yml \
+            --set '*.platform=linux/amd64,linux/arm64' \
+            --set "*.labels.org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --push $services
+
+      - name: Tag and release
+        if: steps.version.outputs.new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.new }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: gh release create "v$VERSION" --target "$SHA" --title "CrateDesk $VERSION" --notes-file notes.md

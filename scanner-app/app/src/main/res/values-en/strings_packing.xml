@@ -1,0 +1,36 @@
+<resources>
+    <string name="offline_code_unknown">No connection. This code is not on any saved packing list.</string>
+    <string name="cached_notice">No connection. Saved state from %1$s</string>
+    <string name="load_again">Reload</string>
+    <string name="additional_title">Take along as well?</string>
+    <string name="additional_text">“%1$s” is not open in this project. Add one piece to the project and take it along?</string>
+    <string name="additional_take">Take along</string>
+    <string name="additional_not_added">Device not added to the project (%1$d)</string>
+    <string name="additional_needs_office">Your account may not change the project. Please ask the office to add the device to the project.</string>
+    <string name="additional_needs_connection">No connection. Additional devices need a connection to the server. Please retry.</string>
+    <string name="booking_set_aside">Booking saved. It will be sent as soon as the server can be reached.</string>
+    <string name="park_hint">The booking will be sent as soon as the server can be reached. You can carry on.</string>
+    <string name="stored_offline">Saved without connection</string>
+    <string name="send_now">Send now</string>
+    <string name="park_booking">Next project</string>
+    <string name="quantity_no_longer_open">A scanned quantity is no longer open in the project. Please check the quantities.</string>
+    <string name="packing_only_open">Open only</string>
+    <string name="packing_by_location">By location</string>
+    <string name="packing_by_name">By name</string>
+    <string name="packing_open">%1$d of %2$d open</string>
+    <string name="packing_scanned">Scanned: %1$d</string>
+    <string name="packing_issued">Already issued: %1$d</string>
+    <string name="packing_no_location">Without location</string>
+    <string name="packing_other_shelves">Also in: %1$s</string>
+    <string name="packing_empty">No material is planned for this project. You can still scan devices.</string>
+    <string name="packing_all_done">Nothing left to pack.</string>
+    <string name="checkout_scanned_tab">Scanned (%1$d)</string>
+    <string name="checkout_nothing_scanned">Nothing scanned yet. Use the scan button to add a device.</string>
+    <string name="checkout_go_to_scanned">Continue to finish (%1$d)</string>
+    <string name="checkout_sources_missing">Location still missing for: %1$d</string>
+    <string name="no_stock_to_issue">No stock available. Please check condition and stock.</string>
+    <string name="photo_number">Photo %1$d</string>
+    <string name="checkin_scan_hint">Choose a project or scan a device.</string>
+    <string name="checkin_nothing_open">Nothing is open in this project any more.</string>
+    <string name="checkin_still_open">Not back yet</string>
+</resources>

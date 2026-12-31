@@ -1,0 +1,156 @@
+// Bestandsliste und Lagerorte. Unter 760 px wird jede Zeile zu einer Karte.
+.module-ui {
+  .stock-filters__switches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-3) var(--spacing-5);
+    margin-top: var(--spacing-4);
+    font-size: var(--font-size-sm);
+
+    label { display: inline-flex; align-items: center; gap: var(--spacing-2); min-height: 2rem; cursor: pointer; }
+    input { width: 1.125rem; height: 1.125rem; }
+  }
+
+  .stock-filters__sort { display: none; }
+  .stock-done { color: var(--color-success-text); }
+
+  .stock-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-3);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .stock-table,
+  .stock-detail .module-table {
+    th { background: none; font-size: var(--font-size-sm); letter-spacing: normal; text-transform: none; }
+    th, td { padding: var(--spacing-3); }
+  }
+
+  .stock-table {
+    > tbody > tr:last-child > th { border-bottom: 0; }
+
+    > thead button {
+      padding: 0;
+      background: none;
+      border: 0;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+
+      &:hover { color: var(--color-text-primary); }
+    }
+
+    > tbody > tr {
+      &.is-open > * { border-bottom-color: transparent; }
+      &:not(.stock-detail-row):hover { background: var(--color-bg-hover); }
+    }
+
+    .stock-article {
+      min-width: 180px;
+      color: var(--color-text-primary);
+      white-space: normal;
+
+      button {
+        display: flex;
+        gap: var(--spacing-2);
+        width: 100%;
+        padding: 0;
+        background: none;
+        border: 0;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+      }
+
+      svg { flex-shrink: 0; margin-top: 2px; }
+      small { font-weight: var(--font-weight-normal); }
+    }
+
+    .stock-category { min-width: 0; }
+    .stock-places { min-width: 190px; overflow-wrap: anywhere; }
+    .stock-action { text-align: right; }
+  }
+
+  .stock-detail-row > td { background: var(--color-bg-primary); }
+
+  .stock-detail {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: var(--spacing-6);
+    padding: var(--spacing-2) 0;
+
+    > section { display: flex; flex-direction: column; gap: var(--spacing-3); min-width: 0; }
+    h2 { font-size: var(--font-size-base); }
+    h3 { font-size: var(--font-size-sm); }
+    .module-table {
+      th, td { padding: var(--spacing-2) var(--spacing-3) var(--spacing-2) 0; }
+      td:first-child { min-width: 0; }
+    }
+  }
+
+  .stock-detail__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-3) var(--spacing-5); font-size: var(--font-size-sm); }
+
+  .stock-minimums {
+    margin: 0;
+    padding-left: var(--spacing-5);
+    font-size: var(--font-size-sm);
+
+    .is-warning { color: var(--color-danger-text); }
+  }
+
+  @media (max-width: 760px) {
+    .stock-filters__sort { display: block; }
+
+    .stock-filters .module-filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-3);
+
+      > :first-child { grid-column: 1 / -1; }
+    }
+
+    .stock-table {
+      display: block;
+
+      > thead { display: none; }
+      > tbody { display: block; }
+
+      > tbody > tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--spacing-2) var(--spacing-4);
+        padding: var(--spacing-4);
+        border-bottom: 1px solid var(--color-border);
+
+        &:last-child { border-bottom: 0; }
+
+        > td, > th {
+          display: flex;
+          justify-content: space-between;
+          gap: var(--spacing-3);
+          min-width: 0;
+          padding: 0;
+          border: 0;
+          text-align: left;
+
+          &[data-label]::before { content: attr(data-label); color: var(--color-text-secondary); }
+        }
+
+        > .stock-article, > .stock-places, > .stock-category { grid-column: 1 / -1; }
+        > .stock-places { display: block; min-width: 0; }
+        > .stock-places::before { margin-right: var(--spacing-2); }
+        > .stock-category.is-empty { display: none; }
+        > .stock-status { align-items: center; }
+        > .stock-action { justify-content: flex-end; }
+      }
+
+      > tbody > .stock-detail-row { display: block; }
+      > tbody > .stock-detail-row > td { display: block; background: none; }
+    }
+  }
+}

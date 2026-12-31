@@ -1,0 +1,67 @@
+// Baum aus Lager, Zone, Regal und Platz.
+.module-ui {
+  .place-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-3); }
+  .place-toggle { display: inline-flex; align-items: center; gap: var(--spacing-2); font-size: var(--font-size-sm); input { width: 1.125rem; height: 1.125rem; } }
+
+  .place-contact {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    font-size: var(--font-size-sm);
+
+    p { display: flex; flex-wrap: wrap; gap: var(--spacing-1) var(--spacing-4); }
+    .module-text { display: block; }
+  }
+
+  .place-branch {
+    padding-left: var(--spacing-4);
+    border-left: 2px solid var(--color-border);
+
+    summary { min-height: 2rem; cursor: pointer; }
+    > .place-branch, > .place-list { margin-top: var(--spacing-3); }
+  }
+
+  .place-branch__actions, .place-list__actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-1) var(--spacing-4);
+
+    button {
+      padding: var(--spacing-1) 0;
+      background: none;
+      border: 0;
+      color: var(--color-text-secondary);
+      font-size: var(--font-size-xs);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+
+      &:hover { color: var(--color-text-primary); }
+    }
+  }
+
+  .place-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: var(--spacing-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--spacing-1) var(--spacing-3);
+      padding: var(--spacing-2) var(--spacing-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-sm);
+
+      &.is-inactive { opacity: 0.65; }
+      > a { font-weight: var(--font-weight-medium); }
+    }
+  }
+
+  .place-list__actions { margin-left: auto; }
+}

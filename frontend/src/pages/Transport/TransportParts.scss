@@ -1,0 +1,273 @@
+// Bausteine der Detailseiten: Ladung, Ablauf, Protokoll und Hinweise.
+.transport-module {
+  .detail-column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+    min-width: 0;
+  }
+
+  .detail-card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+  }
+
+  .detail-card__row-value {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .page-header .btn + .page-title {
+    margin-top: var(--spacing-3);
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  .form-grid--three {
+    grid-template-columns: repeat(3, 1fr);
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .transport-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+  }
+
+  .trip-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    min-width: 0;
+  }
+
+  .trip-price {
+    margin: var(--spacing-4) 0;
+    padding: var(--spacing-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    min-width: 0;
+
+    legend {
+      padding: 0 var(--spacing-2);
+      font-weight: var(--font-weight-semibold);
+    }
+  }
+
+  .transport-hint {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+  }
+
+  .transport-text {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  .transport-check {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .transport-notice {
+    margin: 0 0 var(--spacing-3) 0;
+    padding: var(--spacing-3);
+    border-radius: var(--radius-md);
+    border-left: 3px solid var(--color-warning);
+    background: rgba(245, 158, 11, 0.12);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+
+    &--danger {
+      border-left-color: var(--color-danger);
+      background: rgba(239, 68, 68, 0.12);
+    }
+  }
+
+  .due-date {
+    font-weight: var(--font-weight-semibold);
+
+    &--soon {
+      color: var(--color-warning-text);
+    }
+
+    &--overdue {
+      color: var(--color-danger-text);
+    }
+  }
+
+  .tour-list {
+    min-width: 0;
+
+    &__pages {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: var(--spacing-4);
+      margin-top: var(--spacing-4);
+      font-size: var(--font-size-sm);
+      color: var(--color-text-secondary);
+    }
+  }
+
+  .tour-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      flex: 1 1 100px;
+      padding-top: var(--spacing-2);
+      border-top: 4px solid var(--color-border);
+      font-size: var(--font-size-xs);
+      color: var(--color-text-secondary);
+
+      &.is-done {
+        border-top-color: var(--color-success);
+      }
+
+      &.is-current {
+        border-top-color: var(--color-primary);
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-text-primary);
+      }
+    }
+  }
+
+  .equipment-list,
+  .tour-log {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .equipment-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-3);
+    padding: var(--spacing-3);
+    background: var(--color-bg-tertiary);
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+  }
+
+  button.equipment-item {
+    width: 100%;
+    border: none;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--color-bg-hover);
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  .packlist-import {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-3);
+
+    .transport-notice {
+      align-self: stretch;
+    }
+
+    ul {
+      margin: var(--spacing-1) 0 0;
+      padding-left: var(--spacing-5);
+    }
+  }
+
+  .tour-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    gap: var(--spacing-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    .detail-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-3);
+      padding: var(--spacing-4);
+    }
+
+    .detail-card__title {
+      margin: 0;
+    }
+
+    .detail-card__content {
+      gap: var(--spacing-2);
+    }
+
+    .detail-card__row {
+      grid-template-columns: 90px minmax(0, 1fr);
+      padding-bottom: var(--spacing-2);
+    }
+
+    .btn {
+      margin-top: auto;
+    }
+  }
+
+  // Auf dem Handy werden Touren mit dem Daumen bedient.
+  @media (max-width: 768px) {
+    .detail-card .btn,
+    .filter-select {
+      min-height: 44px;
+    }
+
+    .detail-card {
+      padding: var(--spacing-4);
+    }
+  }
+
+  // Das Zeichenfeld speichert helle Tinte auf dunklem Grund; angezeigt wird sie dunkel auf weiß.
+  .signature-image {
+    display: block;
+    max-width: 100%;
+    max-height: 160px;
+    border-radius: var(--radius-md);
+    filter: grayscale(1) invert(1) contrast(1.4);
+  }
+
+  .cargo-form,
+  .log-entry {
+    padding: var(--spacing-3);
+    background: var(--color-bg-tertiary);
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+  }
+
+  .log-entry {
+    border-left: 3px solid var(--color-primary);
+  }
+}

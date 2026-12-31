@@ -1,0 +1,164 @@
+// Aufbau der E-Mail-Seiten. Karten, Tabellen und Knöpfe kommen aus .module-ui.
+.module-ui {
+  .mail-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .mail-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    padding: var(--spacing-3) 0;
+    border-bottom: 2px solid transparent;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+
+    &--active { border-color: var(--color-primary); color: var(--color-text-primary); }
+  }
+
+  .mail-count {
+    padding: 1px 7px;
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .mail-types { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+
+  .mail-type {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    padding: var(--spacing-2) var(--spacing-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+
+    &--active { border-color: var(--color-primary); color: var(--color-text-primary); }
+  }
+
+  .mail-chip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-3); font-size: var(--font-size-sm); }
+
+  .mail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: var(--spacing-4);
+  }
+
+  .mail-list,
+  .mail-detail {
+    min-width: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-bg-secondary);
+  }
+
+  .mail-list {
+    overflow: hidden;
+
+    ul { margin: 0; padding: 0; list-style: none; }
+    li { display: flex; align-items: center; gap: var(--spacing-3); border-bottom: 1px solid var(--color-border); }
+    li:last-child { border-bottom: none; }
+    li > .btn { flex-shrink: 0; margin-right: var(--spacing-4); }
+
+    &__note { padding: var(--spacing-5); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    &__pages { display: flex; align-items: center; justify-content: space-between; padding: var(--spacing-3) var(--spacing-4); border-top: 1px solid var(--color-border); font-size: var(--font-size-sm); }
+  }
+
+  .mail-item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    min-width: 0;
+    padding: var(--spacing-3) var(--spacing-4);
+    border: none;
+    border-left: 3px solid transparent;
+    background: transparent;
+    color: var(--color-text-secondary);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    text-align: left;
+    cursor: pointer;
+
+    &:hover { background: var(--color-bg-tertiary); }
+    &--unread { border-left-color: var(--color-primary); }
+    &--unread &__people, &--unread &__subject { color: var(--color-text-primary); font-weight: var(--font-weight-semibold); }
+    &--selected { background: var(--color-bg-tertiary); }
+
+    &__head { display: flex; justify-content: space-between; gap: var(--spacing-3); time { flex-shrink: 0; font-size: var(--font-size-xs); } }
+    &__people, &__subject, &__preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    &__subject { color: var(--color-text-primary); }
+    &__preview { font-size: var(--font-size-xs); }
+    &__tags { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
+  }
+
+  .mail-tag,
+  .mail-status {
+    padding: 1px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    color: var(--color-text-secondary);
+    font-size: 11px;
+  }
+
+  .mail-tag--project { border-color: var(--color-accent); }
+
+  .mail-status {
+    &--accepted { border-color: var(--color-success); color: var(--color-success-text); }
+    &--failed { border-color: var(--color-danger); color: var(--color-danger-text); }
+    &--unknown { border-color: var(--color-warning); color: var(--color-warning-text); }
+  }
+
+  .mail-detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding: var(--spacing-5);
+    overflow-wrap: anywhere;
+
+    &--none { align-items: center; padding: var(--spacing-8); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
+    &__back { display: none !important; }
+    &__actions { justify-content: flex-start; }
+    h3 { margin-bottom: var(--spacing-2); font-size: var(--font-size-base); }
+  }
+
+  .mail-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+
+    &__frame { width: 100%; height: 60vh; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: #fff; }
+    &__text { white-space: pre-wrap; font-size: var(--font-size-sm); line-height: 1.6; }
+
+    &__remote {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--spacing-3);
+      padding: var(--spacing-3);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: var(--font-size-sm);
+    }
+  }
+
+  .mail-files,
+  .mail-suggestions { display: flex; flex-direction: column; gap: var(--spacing-2); margin: 0; padding: 0; list-style: none; }
+
+  .mail-files li { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-3); font-size: var(--font-size-sm); span { min-width: 0; overflow-wrap: anywhere; } }
+  .mail-suggestions { flex-flow: row wrap; margin-bottom: var(--spacing-3); }
+  .mail-attach { display: flex; flex-direction: column; gap: var(--spacing-2); padding: var(--spacing-4); border: 1px dashed var(--color-border); border-radius: var(--radius-md); }
+
+  @media (max-width: 1024px) {
+    .mail-layout { grid-template-columns: minmax(0, 1fr); }
+    .mail-detail--none, .mail-layout--open .mail-list { display: none; }
+    .mail-detail__back { display: inline-flex !important; align-self: flex-start; }
+  }
+}

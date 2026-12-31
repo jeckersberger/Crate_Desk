@@ -1,0 +1,22 @@
+import { test, expect } from '@playwright/test'
+import { fixture, equipmentId, location } from './warehouse-bookings.fixture'
+test.skip(process.env.CRATEDESK_OFFLINE_SHELL_TEST !== '1', 'Requires production build and service worker')
+test('production warehouse shell reopens a saved draft offline and queues without pretending acceptance', async ({ page, context }) => {
+  await fixture(page)
+  await expect(page.getByLabel('Menge', { exact: true })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Zielort', exact: true }).selectOption(location)
+  await page.getByLabel('Menge', { exact: true }).fill('2')
+  await page.getByLabel('Grund', { exact: true }).fill('Testdaten: offline Lieferannahme')
+  await expect(page.getByText('Entwurf wird lokal gespeichert…')).toHaveCount(0)
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise<void>(resolve => navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true })) })
+  await page.unrouteAll(); await (await context.newCDPSession(page)).send('Network.clearBrowserCache'); await context.setOffline(true)
+  const cold = await context.newPage(); await cold.goto('/warehouse/bookings')
+  await cold.getByRole('button', { name: 'Testdaten Artikel 001 fortsetzen' }).click()
+  await expect(cold.getByLabel('Menge', { exact: true })).toHaveValue('2')
+  await cold.getByLabel('Menge', { exact: true }).fill('3')
+  await cold.getByRole('button', { name: 'Buchung prüfen' }).click(); await cold.getByRole('button', { name: 'Verbindlich buchen' }).click()
+  await expect(cold.getByRole('region', { name: 'Offener Buchungsauftrag' })).toBeVisible()
+  await cold.reload(); await expect(cold.getByRole('region', { name: 'Offener Buchungsauftrag' })).toBeVisible()
+  await expect(cold.getByRole('region', { name: 'Bestätigter Buchungsbeleg' })).toHaveCount(0)
+  expect(cold.url()).toContain(equipmentId())
+})

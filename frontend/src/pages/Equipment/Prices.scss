@@ -1,0 +1,62 @@
+// Ergänzt modulePage.scss um die Zeilen der Staffeln und Mengenrabatte.
+.price-ui {
+  .price-row {
+    display: grid;
+    align-items: end;
+    gap: var(--spacing-3);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    margin: 0;
+    padding: 0 0 var(--spacing-3);
+    border: 0;
+    border-bottom: 1px solid var(--color-border);
+
+    legend { padding: 0 0 var(--spacing-1); color: var(--color-text-secondary); font-size: var(--font-size-xs); }
+    .form-group { margin-bottom: 0; min-width: 0; }
+    .btn { justify-self: start; }
+  }
+
+  .module-group > .module-actions,
+  .price-row + .module-hint { margin-top: var(--spacing-3); }
+
+  .billing-day {
+    display: grid;
+    gap: var(--spacing-3);
+    margin-bottom: var(--spacing-3);
+
+    label { display: flex; align-items: flex-start; gap: var(--spacing-2); }
+    input { flex: none; width: auto; margin-top: 3px; }
+    small { display: block; color: var(--color-text-secondary); }
+  }
+
+  .billing-day + .module-hint { margin-bottom: var(--spacing-3); }
+
+  .price-check {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-2);
+    font-size: var(--font-size-sm);
+
+    input { flex: none; width: auto; margin-top: 3px; }
+    + .module-grid { margin-top: var(--spacing-3); }
+  }
+}
+
+.module-ui .price-rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    padding: var(--spacing-3) 0;
+    border-top: 1px solid var(--color-border);
+    font-size: var(--font-size-sm);
+
+    > div:first-child { flex: 1 1 240px; min-width: 0; overflow-wrap: anywhere; }
+    .module-actions { margin-top: 0; }
+  }
+}

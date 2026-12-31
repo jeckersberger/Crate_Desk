@@ -1,0 +1,132 @@
+// Leihe zwischen Firmen: Detail, Suche beim Partner und Freigaben.
+.loan-period { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+
+.module-ui {
+  .loan-lines, .loan-actions, .loan-customer { display: flex; flex-direction: column; gap: var(--spacing-3); min-width: 0; }
+  .loan-before { display: block; color: var(--color-text-secondary); }
+  .loan-total { text-align: right; }
+
+  blockquote {
+    margin: 0;
+    padding: var(--spacing-2) var(--spacing-4);
+    border-left: 3px solid var(--color-primary);
+  }
+
+  .module-alert ul { margin: var(--spacing-2) 0 0; padding-left: var(--spacing-5); }
+
+  .loan-edit {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--spacing-3);
+    padding-top: var(--spacing-3);
+    border-top: 1px solid var(--color-border);
+
+    small { display: block; font-weight: normal; color: var(--color-text-secondary); }
+    .form-group { margin-bottom: var(--spacing-3); }
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr 1fr;
+
+      > strong { grid-column: 1 / -1; }
+    }
+  }
+}
+
+.partner-search {
+  .partner-hits, .partner-basket { display: flex; flex-direction: column; gap: var(--spacing-3); }
+
+  ul { margin: 0; padding: 0; list-style: none; }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    padding: var(--spacing-3) 0;
+    border-top: 1px solid var(--color-border);
+    overflow-wrap: anywhere;
+
+    > :first-child { flex: 1; min-width: 0; }
+    > span:not(:first-child) { text-align: right; }
+
+    @media (max-width: 600px) { flex-wrap: wrap; > :first-child { flex-basis: 100%; } > span:not(:first-child) { flex: 1; text-align: left; } }
+  }
+
+  small { display: block; color: var(--color-text-secondary); }
+  .is-short { color: var(--color-danger-text); }
+  .module-alert li { display: list-item; border: 0; padding: var(--spacing-1) 0; }
+}
+
+.module-ui {
+  .loan-switch label { display: flex; align-items: center; gap: var(--spacing-3); }
+  .loan-row-actions { justify-content: flex-start; flex-wrap: nowrap; }
+}
+
+.module-ui .module-table.loan-table {
+  // Am Handy wird jede Zeile eine Karte, damit Stand und Taste ohne Wischen zu sehen sind.
+  @media (max-width: 600px) {
+    min-width: 0;
+
+    thead { display: none; }
+    tbody, tr { display: block; }
+    tr { padding: var(--spacing-3) var(--spacing-4); border-bottom: 1px solid var(--color-border); }
+    tr:last-child { border-bottom: 0; }
+
+    td {
+      display: block;
+      min-width: 0;
+      padding: var(--spacing-1) 0;
+      border: 0;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    td:empty { display: none; }
+    td:first-child { font-weight: 600; }
+    td:last-child { padding-bottom: 0; }
+
+    td[data-label] {
+      display: grid;
+      grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr);
+      column-gap: var(--spacing-3);
+      justify-items: end;
+      text-align: right;
+
+      &::before { content: attr(data-label); grid-row: 1 / span 3; justify-self: start; color: var(--color-text-secondary); }
+      > * { grid-column: 2; }
+    }
+  }
+}
+
+.module-ui.partner-returns {
+  flex-direction: row;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+  margin-bottom: var(--spacing-5);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-warning);
+  border-radius: var(--radius-lg);
+
+  &.is-late { border-left-color: var(--color-danger); }
+  svg { flex-shrink: 0; }
+  ul { margin: var(--spacing-1) 0 0; padding: 0; list-style: none; }
+  li { overflow-wrap: anywhere; }
+}
+
+.partner-return-list { margin-top: var(--spacing-5); }
+
+.module-ui {
+  .staff-row { grid-template-columns: minmax(0, 2fr) minmax(0, 0.7fr) minmax(0, 1.3fr) auto; align-items: end; }
+  .staff-row > .btn { margin-bottom: var(--spacing-5); }
+  .staff-place { grid-column: 1 / -1; }
+  .staff-request .module-hint { margin-bottom: var(--spacing-4); }
+  .loan-crew .module-hint { margin: 0 0 var(--spacing-2); }
+
+  @media (max-width: 600px) {
+    .staff-row { grid-template-columns: 1fr 1.6fr; }
+    .staff-row > :first-child, .staff-row > .btn { grid-column: 1 / -1; justify-self: stretch; }
+    .staff-row > .btn { justify-self: end; margin-bottom: var(--spacing-3); }
+  }
+}

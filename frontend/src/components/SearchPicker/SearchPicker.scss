@@ -1,0 +1,83 @@
+.search-picker {
+  position: relative;
+  min-width: 0;
+
+  &__field {
+    position: relative;
+
+    .form-input { width: 100%; padding-right: 2.75rem; }
+  }
+
+  // Mit Vorschaubild stehen Name und Zusatz untereinander.
+  &--pictures &__panel li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+
+    .equipment-thumb { grid-row: 1 / span 2; }
+    > span:nth-child(2):last-child { grid-row: 1 / span 2; }
+  }
+
+  &__clear {
+    position: absolute;
+    top: 50%;
+    right: var(--spacing-2);
+    width: 2rem;
+    height: 2rem;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+
+    &:hover { color: var(--color-text-primary); }
+  }
+
+  &__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: var(--z-dropdown);
+    max-height: 320px;
+    overflow-y: auto;
+    margin-top: var(--spacing-1);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+
+    ul { margin: 0; padding: var(--spacing-1); list-style: none; }
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0 var(--spacing-3);
+      padding: var(--spacing-2) var(--spacing-3);
+      border-radius: var(--radius-base);
+      cursor: pointer;
+      overflow-wrap: anywhere;
+
+      &:hover, &.is-active { background: var(--color-bg-hover); }
+      &[aria-selected='true'] { font-weight: var(--font-weight-semibold); }
+      small { color: var(--color-text-secondary); font-weight: var(--font-weight-normal); }
+    }
+
+    p { margin: 0; padding: var(--spacing-2) var(--spacing-4) var(--spacing-3); font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+
+    > button {
+      width: 100%;
+      padding: var(--spacing-3) var(--spacing-4);
+      background: none;
+      border: none;
+      border-top: 1px solid var(--color-border);
+      color: var(--color-primary-text);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+
+      &:hover { background: var(--color-bg-hover); }
+    }
+  }
+}

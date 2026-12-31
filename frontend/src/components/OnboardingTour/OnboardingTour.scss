@@ -1,0 +1,212 @@
+// ============================================================================
+// ONBOARDING TOUR
+// ============================================================================
+
+.onboarding-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+
+  &__overlay {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: all;
+  }
+
+  &__ring {
+    position: fixed;
+    border: 2px solid var(--accent, #0070F3);
+    border-radius: 8px;
+    box-shadow: 0 0 0 4px rgba(0, 112, 243, 0.2), 0 0 24px rgba(0, 112, 243, 0.15);
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: onboarding-ring-pulse 2s ease-in-out infinite;
+  }
+
+  &__tooltip {
+    position: fixed;
+    z-index: 10000;
+    width: 320px;
+    padding: var(--spacing-5, 1.25rem);
+    background: var(--surface, #141414);
+    border: 1px solid var(--border, #2A2A2A);
+    border-radius: 12px;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    pointer-events: all;
+    animation: onboarding-tooltip-in 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+
+    &--right {
+      &::before {
+        content: '';
+        position: absolute;
+        left: -7px;
+        top: 50%;
+        transform: translateY(-50%) rotate(45deg);
+        width: 12px;
+        height: 12px;
+        background: var(--surface, #141414);
+        border-left: 1px solid var(--border, #2A2A2A);
+        border-bottom: 1px solid var(--border, #2A2A2A);
+      }
+    }
+
+    &--bottom {
+      &::before {
+        content: '';
+        position: absolute;
+        top: -7px;
+        left: 50%;
+        transform: translateX(-50%) rotate(45deg);
+        width: 12px;
+        height: 12px;
+        background: var(--surface, #141414);
+        border-left: 1px solid var(--border, #2A2A2A);
+        border-top: 1px solid var(--border, #2A2A2A);
+      }
+    }
+
+    &--left {
+      &::before {
+        content: '';
+        position: absolute;
+        right: -7px;
+        top: 50%;
+        transform: translateY(-50%) rotate(45deg);
+        width: 12px;
+        height: 12px;
+        background: var(--surface, #141414);
+        border-right: 1px solid var(--border, #2A2A2A);
+        border-top: 1px solid var(--border, #2A2A2A);
+      }
+    }
+
+    &--top {
+      &::before {
+        content: '';
+        position: absolute;
+        bottom: -7px;
+        left: 50%;
+        transform: translateX(-50%) rotate(45deg);
+        width: 12px;
+        height: 12px;
+        background: var(--surface, #141414);
+        border-right: 1px solid var(--border, #2A2A2A);
+        border-bottom: 1px solid var(--border, #2A2A2A);
+      }
+    }
+  }
+
+  &__tooltip-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-2, 0.5rem);
+  }
+
+  &__tooltip-title {
+    margin: 0;
+    font-size: var(--font-size-base, 0.9375rem);
+    font-weight: 700;
+    color: var(--text, #EDEDED);
+    letter-spacing: -0.01em;
+  }
+
+  &__tooltip-step {
+    font-size: var(--font-size-xs, 0.75rem);
+    color: var(--text-muted, #52525B);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    padding: 2px 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-full, 9999px);
+  }
+
+  &__tooltip-text {
+    margin: 0 0 var(--spacing-4, 1rem) 0;
+    font-size: var(--font-size-sm, 0.875rem);
+    color: var(--text-secondary, #A1A1AA);
+    line-height: 1.6;
+  }
+
+  &__tooltip-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  &__btn-group {
+    display: flex;
+    gap: var(--spacing-2, 0.5rem);
+  }
+
+  &__btn {
+    padding: 6px 14px;
+    border: none;
+    border-radius: 6px;
+    font-size: var(--font-size-sm, 0.875rem);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &--skip {
+      background: none;
+      color: var(--text-muted, #52525B);
+
+      &:hover {
+        color: var(--text-secondary, #A1A1AA);
+      }
+    }
+
+    &--back {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary, #A1A1AA);
+      border: 1px solid var(--border, #2A2A2A);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text, #EDEDED);
+      }
+    }
+
+    &--next {
+      background: var(--accent, #0070F3);
+      color: #fff;
+
+      &:hover {
+        background: var(--accent-hover, #0060D0);
+        box-shadow: 0 0 16px rgba(0, 112, 243, 0.3);
+      }
+    }
+  }
+}
+
+@keyframes onboarding-ring-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(0, 112, 243, 0.2), 0 0 24px rgba(0, 112, 243, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(0, 112, 243, 0.3), 0 0 32px rgba(0, 112, 243, 0.2);
+  }
+}
+
+@keyframes onboarding-tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Responsive: smaller tooltip on mobile
+@media (max-width: 768px) {
+  .onboarding-tour__tooltip {
+    width: calc(100vw - 32px);
+    max-width: 320px;
+  }
+}
