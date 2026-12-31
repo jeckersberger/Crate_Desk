@@ -50,12 +50,12 @@ ACCESSORIES="SELECT count(*), md5(string_agg(a::text || e.shop_visible || e.shop
 photos="$(sql document_service "${PHOTOS}")"; accessories="$(sql inventory_service "${ACCESSORIES}")"
 [ "${photos%%|*}${accessories%%|*}" = 11 ] || { echo "FAIL: sample data missing" >&2; exit 1; }
 
-BACKUP_DIR="${WORK}/bk" "${SCRIPT_DIR}/backup.sh" >/dev/null
+BACKUP_DIR="${WORK}/bk" bash "${SCRIPT_DIR}/backup.sh" >/dev/null
 sql auth_service "DELETE FROM geraete WHERE id > 10"
 sql document_service "DELETE FROM photos"
 sql inventory_service "DELETE FROM equipment_accessories"
 
-RESTORE_CONFIRMED=YES "${SCRIPT_DIR}/restore.sh" "${WORK}"/bk/cratedesk_*.sql.gz >"${WORK}/restore.log" 2>&1 \
+RESTORE_CONFIRMED=YES bash "${SCRIPT_DIR}/restore.sh" "${WORK}"/bk/cratedesk_*.sql.gz >"${WORK}/restore.log" 2>&1 \
     || { cat "${WORK}/restore.log" >&2; echo "FAIL: restore" >&2; exit 1; }
 [ "$(sql auth_service 'SELECT count(*) FROM geraete')" = 501 ] || { echo "FAIL: rows missing after restore" >&2; exit 1; }
 [ "$(sql auth_service "SELECT count(*) FROM geraete WHERE name LIKE 'DROP ROLE%'")" = 1 ] || { echo "FAIL: user data was filtered" >&2; exit 1; }
@@ -64,6 +64,6 @@ RESTORE_CONFIRMED=YES "${SCRIPT_DIR}/restore.sh" "${WORK}"/bk/cratedesk_*.sql.gz
 
 # Ein unbrauchbares Archiv darf die bestehenden Daten nicht anfassen.
 { { gunzip -c "${WORK}"/bk/cratedesk_*.sql.gz || true; } 2>/dev/null | head -c 65536 | sed 's/CREATE TABLE/CREATE TABEL/'; } | gzip > "${WORK}/broken.sql.gz"
-if RESTORE_CONFIRMED=YES "${SCRIPT_DIR}/restore.sh" "${WORK}/broken.sql.gz" >/dev/null 2>&1; then echo "FAIL: broken archive accepted" >&2; exit 1; fi
+if RESTORE_CONFIRMED=YES bash "${SCRIPT_DIR}/restore.sh" "${WORK}/broken.sql.gz" >/dev/null 2>&1; then echo "FAIL: broken archive accepted" >&2; exit 1; fi
 [ "$(sql auth_service 'SELECT count(*) FROM geraete')" = 501 ] || { echo "FAIL: broken archive changed data" >&2; exit 1; }
 echo "OK: backup, restore and rejection of a broken archive verified"
