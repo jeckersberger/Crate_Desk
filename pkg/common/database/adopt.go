@@ -120,7 +120,8 @@ func replayMigrations(ctx context.Context, pool *pgxpool.Pool, schema string, mi
 	name := "cratedesk_baseline_" + strings.ReplaceAll(uuid.NewString(), "-", "")
 	helper := pgx.Identifier{name}.Sanitize()
 	defer func() {
-		cleanupCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		// Slow disks need a while to remove the files; an aborted removal would leave the helper behind.
+		cleanupCtx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 		defer cancel()
 		_, _ = admin.Exec(cleanupCtx, "DROP DATABASE IF EXISTS "+helper+" WITH (FORCE)")
 		_ = admin.Close(cleanupCtx)

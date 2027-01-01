@@ -136,13 +136,9 @@ jobs:
       - name: TypeScript check
         run: cd frontend && npx tsc --noEmit
 
-      - name: Install browser for contract tests
+      - name: Install browser for offline tests
         working-directory: frontend
         run: npx playwright install --with-deps chromium
-
-      - name: Browser contract tests
-        working-directory: frontend
-        run: npx playwright test --workers=2
 
       - name: Lint
         run: cd frontend && npm run lint
@@ -161,3 +157,26 @@ jobs:
           echo "- TypeScript check: completed" >> "$GITHUB_STEP_SUMMARY"
           echo "- Lint: completed" >> "$GITHUB_STEP_SUMMARY"
           echo "- Build: completed" >> "$GITHUB_STEP_SUMMARY"
+
+  browser:
+    name: Browser tests (${{ matrix.part }}/4)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        run: cd frontend && npm ci
+      - name: Install browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Browser contract tests
+        working-directory: frontend
+        run: npx playwright test --workers=2 --shard=${{ matrix.part }}/4

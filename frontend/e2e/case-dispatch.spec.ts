@@ -91,7 +91,7 @@ test('account change hides prior pending commands and cannot replay them', async
 test('desktop and mobile display actual Go fixture as test data', async ({ page }) => {
   await dispatchFixture(page); await expect(page.getByRole('heading', { name: 'Flightcase gemeinsam ausgeben' })).toBeVisible()
   await page.evaluate(() => { const p = document.createElement('p'); p.textContent = 'Testdaten: isolierte Go-Integrationsdaten, keine produktive Buchung'; document.querySelector('main')?.prepend(p) })
-  await page.setViewportSize({ width: 1440, height: 1100 }); await page.screenshot({ path: 'F:/Codex-screenshots/cratedesk-case-dispatch-desktop.png', fullPage: true }); await page.setViewportSize({ width: 390, height: 844 }); await page.screenshot({ path: 'F:/Codex-screenshots/cratedesk-case-dispatch-mobile.png', fullPage: true })
+  await page.setViewportSize({ width: 1440, height: 1100 }); await page.screenshot({ path: test.info().outputPath('cratedesk-case-dispatch-desktop.png'), fullPage: true }); await page.setViewportSize({ width: 390, height: 844 }); await page.screenshot({ path: test.info().outputPath('cratedesk-case-dispatch-mobile.png'), fullPage: true })
 })
 test('manager creates explicit project allocation, prepares and records counted contents', async ({ page }) => {
   const f = await dispatchFixture(page)

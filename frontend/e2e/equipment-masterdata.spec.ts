@@ -62,10 +62,10 @@ test('form creates quantity and exact cents/mm values, shows persisted barcode a
     })
   }
   await resetCapture()
-  await page.screenshot({ path: 'F:/Codex-screenshots/cratedesk-masterdata-desktop.png', fullPage: true })
+  await page.screenshot({ path: test.info().outputPath('cratedesk-masterdata-desktop.png'), fullPage: true })
   await page.setViewportSize({ width: 390, height: 844 })
   await resetCapture()
-  await page.screenshot({ path: 'F:/Codex-screenshots/cratedesk-masterdata-mobile.png', fullPage: true })
+  await page.screenshot({ path: test.info().outputPath('cratedesk-masterdata-mobile.png'), fullPage: true })
   await page.getByRole('button', { name: 'Gerät anlegen' }).click()
   await expect(page.getByText('Gespeicherter Barcode:')).toContainText(code)
   expect((command!.equipment as Record<string, unknown>)).toMatchObject({ name: 'Testgerät', category_id: categoryId,

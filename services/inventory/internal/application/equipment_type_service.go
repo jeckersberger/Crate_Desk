@@ -35,14 +35,6 @@ type UpdateEquipmentTypeRequest struct {
 	DefaultReplacementValue *int64     `json:"default_replacement_value,omitempty"`
 }
 
-// BulkCreateRequest holds the parameters for creating multiple equipment items
-// from an equipment type template.
-type BulkCreateRequest struct {
-	Count       int    `json:"count"`
-	NamePrefix  string `json:"name_prefix"`
-	StartNumber int    `json:"start_number"`
-}
-
 // ---------------------------------------------------------------------------
 // Service
 // ---------------------------------------------------------------------------
@@ -215,74 +207,4 @@ func (s *EquipmentTypeService) Delete(
 		Msg("equipment type deleted")
 
 	return nil
-}
-
-// BulkCreate creates N equipment items from an equipment type template.
-// Each item gets a sequentially numbered name based on the provided prefix
-// and starting number, and inherits pricing from the type defaults.
-func (s *EquipmentTypeService) BulkCreate(
-	ctx context.Context,
-	typeID uuid.UUID,
-	tenantID uuid.UUID,
-	req BulkCreateRequest,
-) ([]*domain.Equipment, error) {
-	if req.Count < 1 {
-		return nil, fmt.Errorf("count must be at least 1")
-	}
-	if req.NamePrefix == "" {
-		return nil, fmt.Errorf("name_prefix is required")
-	}
-
-	et, err := s.typeRepo.GetByID(ctx, typeID, tenantID)
-	if err != nil {
-		s.logger.Error().Err(err).
-			Str("equipment_type_id", typeID.String()).
-			Str("tenant_id", tenantID.String()).
-			Msg("failed to fetch equipment type for bulk create")
-		return nil, fmt.Errorf("bulk create – fetch type: %w", err)
-	}
-
-	now := time.Now()
-	created := make([]*domain.Equipment, 0, req.Count)
-
-	for i := 0; i < req.Count; i++ {
-		num := req.StartNumber + i
-		equipment := &domain.Equipment{
-			ID:                uuid.New(),
-			TenantID:          tenantID,
-			CategoryID:        et.CategoryID,
-			EquipmentTypeID:   &et.ID,
-			Name:              fmt.Sprintf("%s %d", req.NamePrefix, num),
-			Description:       et.Description,
-			Status:            domain.StatusAvailable,
-			Condition:         domain.ConditionOperational,
-			QuantityTotal:     1,
-			QuantityAvailable: 1,
-			RentalPriceDay:    et.DefaultRentalPriceDay,
-			RentalPriceWeek:   et.DefaultRentalPriceWeek,
-			ReplacementValue:  et.DefaultReplacementValue,
-			IsActive:          true,
-			CreatedAt:         now,
-			UpdatedAt:         now,
-		}
-
-		if err := s.equipmentRepo.Create(ctx, equipment); err != nil {
-			s.logger.Error().Err(err).
-				Str("equipment_type_id", typeID.String()).
-				Str("tenant_id", tenantID.String()).
-				Int("item_number", num).
-				Msg("failed to create equipment item during bulk create")
-			return created, fmt.Errorf("bulk create – item %d: %w", num, err)
-		}
-
-		created = append(created, equipment)
-	}
-
-	s.logger.Info().
-		Str("equipment_type_id", typeID.String()).
-		Str("tenant_id", tenantID.String()).
-		Int("count", len(created)).
-		Msg("bulk equipment creation completed")
-
-	return created, nil
 }

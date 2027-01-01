@@ -55,7 +55,8 @@ type backend struct {
 	projects map[uuid.UUID]uuid.UUID // by quote
 	quotes   map[uuid.UUID]*fakeQuote
 	synced   map[uuid.UUID]syncRequest
-	kept     bool // the borrower has not scanned the devices back in yet
+	kept     bool   // the borrower has not scanned the devices back in yet
+	during   func() // happens while the stock is being brought in line
 	modules  *[]string
 	customer uuid.UUID
 	tenant   uuid.UUID
@@ -251,6 +252,10 @@ func (b *backend) routes() http.Handler {
 	handle("POST", "/internal/v1/loans/sync", func(r *http.Request) (any, error) {
 		req, result := decode[syncRequest](r), []syncedDevice{}
 		b.synced[req.LoanID] = req
+		if during := b.during; during != nil {
+			b.during = nil
+			during()
+		}
 		for _, d := range req.Devices {
 			device := syncedDevice{Name: d.Name, Active: !d.Back}
 			if d.Back && b.kept {

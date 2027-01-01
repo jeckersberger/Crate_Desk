@@ -37,8 +37,11 @@ func TestCaseDispatchResolveRaceAndCrossFamilyFence(t *testing.T) {
 		t.Fatal(resolutionError)
 	}
 	if resolution.Outcome == "accepted" {
-		if executionError != nil || !reflect.DeepEqual(executed, resolution.Receipt) {
-			t.Fatal("accepted resolution mismatch")
+		// As JSON: a time read from the database and one from a receipt differ in their time zone pointer.
+		want, _ := json.Marshal(executed)
+		got, _ := json.Marshal(resolution.Receipt)
+		if executionError != nil || string(want) != string(got) {
+			t.Fatalf("accepted resolution mismatch: %v\n%s\n%s", executionError, want, got)
 		}
 	} else {
 		requireConflict(t, executionError)

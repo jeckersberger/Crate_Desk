@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgxpool"
 	apperrors "github.com/jeckersberger/EquipFlow/pkg/common/errors"
 	"github.com/jeckersberger/EquipFlow/pkg/common/rental"
 	"github.com/jeckersberger/EquipFlow/services/project/internal/application"
@@ -209,9 +210,16 @@ func creationTest(t *testing.T) *creationFixture {
 	if err := projects.Update(context.Background(), source); err != nil {
 		t.Fatal(err)
 	}
+	// As in production the journal has its own connections, otherwise callers that
+	// hold a project wait for each other on a small pool.
+	journal, err := pgxpool.NewWithConfig(context.Background(), projects.pool.Config())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(journal.Close)
 	stock := newStockDouble()
-	reserve := application.NewReservationService(NewReservationRepo(projects.pool), projects, zerolog.Nop(), stock)
-	packlists := application.NewPacklistService(NewPacklistRepo(projects.pool), projects, zerolog.Nop(), stock)
+	reserve := application.NewReservationService(NewReservationRepo(projects.pool, journal), projects, zerolog.Nop(), stock)
+	packlists := application.NewPacklistService(NewPacklistRepo(projects.pool, projects.pool, journal), projects, zerolog.Nop(), stock)
 	return &creationFixture{stock: stock, projects: projects, reserve: reserve, packlists: packlists, source: source,
 		service: application.NewProjectCreationService(projects, projects, reserve, packlists, stock, stock, zerolog.Nop()),
 		caller:  application.Caller{Tenant: source.TenantID, User: uuid.New(), Auth: "Bearer test"}}

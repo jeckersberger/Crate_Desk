@@ -1,6 +1,7 @@
 package lending
 
 import (
+	"context"
 	"encoding/json"
 	"strings"
 	"sync"
@@ -507,11 +508,24 @@ func TestNewConnectionAndEndWithoutPartner(t *testing.T) {
 		t.Fatalf("connected loans end with the return: %v", err)
 	}
 	b.must(b.link.Disconnect(t.Context(), b.tenant, b.partner))
-	ended, err := b.loans.End(t.Context(), b.caller, loan.ID, Input{Revision: b.loan(loan.ID).Revision})
+	// Ending while the stock is just being compared must not get lost.
+	var ended *Loan
+	b.mu.Lock()
+	b.during = func() {
+		current, one := load(context.Background(), b.pool, b.tenant, loan.ID, false)
+		if err = one; err == nil {
+			ended, err = b.loans.End(context.Background(), b.caller, loan.ID, Input{Revision: current.Revision})
+		}
+	}
+	b.mu.Unlock()
+	b.exec(`UPDATE federation_loans SET due_at=NOW()`)
+	b.until(loan.ID, "end", func(l *Loan) bool { return l.Status == StatusClosed })
+	b.mu.Lock()
 	b.must(err)
-	if ended.Status != StatusClosed {
+	if ended == nil || ended.Status != StatusClosed {
 		t.Fatalf("ended: %+v", ended)
 	}
+	b.mu.Unlock()
 	b.until(loan.ID, "stock", func(l *Loan) bool { return l.DueAt == nil })
 	if !b.synced[loan.ID].Devices[0].Back {
 		t.Fatal("the devices leave the own stock")

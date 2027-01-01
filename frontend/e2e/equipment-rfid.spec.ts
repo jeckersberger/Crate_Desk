@@ -82,16 +82,16 @@ test('initial bind requires exact device and EPC confirmation and reloads curren
   await expect(dialog.getByRole('button', { name: 'RFID-Änderung bestätigen' })).toBeDisabled()
   await dialog.getByRole('checkbox').check()
   if (process.env.CRATEDESK_RFID_CAPTURE === '1') {
-    await dialog.screenshot({ path: 'F:/Codex-screenshots/cratedesk-rfid-confirmation.png' })
+    await dialog.screenshot({ path: test.info().outputPath('cratedesk-rfid-confirmation.png') })
   }
   await dialog.getByRole('button', { name: 'RFID-Änderung bestätigen' }).click()
   await expect(panel.getByRole('status')).toContainText('aktuelle Zuordnung wurde neu geladen')
   await expect(panel).toContainText(`Aktueller RFID-Tag: ${newTag}`)
   if (process.env.CRATEDESK_RFID_CAPTURE === '1') {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await panel.screenshot({ path: 'F:/Codex-screenshots/cratedesk-rfid-desktop.png' })
+    await panel.screenshot({ path: test.info().outputPath('cratedesk-rfid-desktop.png') })
     await page.setViewportSize({ width: 390, height: 1200 })
-    await panel.screenshot({ path: 'F:/Codex-screenshots/cratedesk-rfid-mobile.png' })
+    await panel.screenshot({ path: test.info().outputPath('cratedesk-rfid-mobile.png') })
   }
   expect(writes).toHaveLength(1)
   expect(writes[0].body).toEqual({ operation_id: writes[0].key, action: 'bind', expected_revision: 3, reason: 'Neues RFID-Etikett angebracht', rfid_tag: newTag })

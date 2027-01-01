@@ -160,7 +160,9 @@ func TestConcurrentCompletionCountsOnce(t *testing.T) {
 	instances, tenant := NewInstanceRepo(pool), uuid.New()
 	inst := start(t, ctx, pool, tenant, domain.WorkflowStep{Name: "A"}, domain.WorkflowStep{Name: "B"}, domain.WorkflowStep{Name: "C"})
 	results := make(chan error, 6)
+	// Everyone has read the same step before the first one writes.
 	var workers sync.WaitGroup
+	begin := make(chan struct{})
 	for range cap(results) {
 		current, err := instances.GetByID(ctx, inst.ID, tenant)
 		if err != nil {
@@ -171,8 +173,9 @@ func TestConcurrentCompletionCountsOnce(t *testing.T) {
 			t.Fatal(err)
 		}
 		workers.Add(1)
-		go func() { defer workers.Done(); results <- instances.Update(ctx, current, action) }()
+		go func() { defer workers.Done(); <-begin; results <- instances.Update(ctx, current, action) }()
 	}
+	close(begin)
 	workers.Wait()
 	close(results)
 	accepted := 0

@@ -194,6 +194,23 @@ test('role user can only add personal mailboxes and sees no connection data of s
   await expect(page.getByLabel('Art').locator('option')).toHaveCount(1)
 })
 
+test('wer im Dialog sofort lostippt, behält den Cursor auch auf einem langsamen Rechner', async ({ page }) => {
+  await page.addInitScript(() => {
+    const draw = window.requestAnimationFrame.bind(window)
+    window.requestAnimationFrame = work => draw(time => { setTimeout(() => work(time), 600) })
+  })
+  await fixture(page, '/mail/inbox')
+  await page.getByRole('button', { name: /Anfrage Bühne/ }).click()
+  await page.getByRole('region', { name: 'Ausgewählte E-Mail' }).getByRole('button', { name: 'Projekt zuordnen' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('button', { name: 'Dialog schließen' })).toBeFocused({ timeout: 300 })
+  const field = dialog.getByRole('combobox', { name: 'Projekt', exact: true })
+  await field.fill('Stadtfest')
+  await page.waitForTimeout(900)
+  await expect(field).toBeFocused()
+  await expect(dialog.getByRole('option', { name: 'Stadtfest' })).toBeVisible()
+})
+
 test('opening marks as read, project and archive are stored and survive a reload', async ({ page }) => {
   const { bodies, lists } = await fixture(page, '/mail/inbox')
   await page.getByRole('button', { name: /Anfrage Bühne/ }).click()
@@ -220,7 +237,7 @@ test('opening marks as read, project and archive are stored and survive a reload
   expect(bodies('PUT', '/archived')).toEqual([{ archived: true }])
   await page.getByLabel('Anzeigen').selectOption('archived')
   await expect(page.getByRole('button', { name: /Anfrage Bühne/ })).toBeVisible()
-  await page.screenshot({ path: 'F:/claude-screenshots/cratedesk-mail-inbox.png', fullPage: true })
+  await page.screenshot({ path: test.info().outputPath('cratedesk-mail-inbox.png'), fullPage: true })
 })
 
 test('html mail runs no scripts and loads remote images only after consent', async ({ page }) => {
@@ -286,7 +303,7 @@ test('reply is sent over the original mailbox and shown with an honest status', 
   await expect(page.getByLabel('Betreff')).toHaveValue('Re: Anfrage Bühne')
   await expect(page.getByLabel('Nachricht', { exact: true })).toHaveValue(/> bitte um ein Angebot\./)
   await page.getByLabel('Kopie (CC)').fill('"Muster, Max" <max@example.invalid>; team@example.invalid')
-  await page.screenshot({ path: 'F:/claude-screenshots/cratedesk-mail-compose.png', fullPage: true })
+  await page.screenshot({ path: test.info().outputPath('cratedesk-mail-compose.png'), fullPage: true })
   await page.getByRole('button', { name: 'Senden', exact: true }).click()
   await expect(page).toHaveURL(/\/mail\/sent\?id=/)
   await expect(page.getByRole('region', { name: 'Ausgewählte E-Mail' })).toContainText('An Mailserver übergeben')

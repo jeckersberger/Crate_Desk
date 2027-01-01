@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef } from 'react'
 import './Modal.scss'
 
 interface ModalProps {
@@ -12,11 +12,15 @@ interface ModalProps {
 
 export function Modal({ isOpen, onClose, title, children, footer, size = 'md' }: ModalProps) {
   const titleId = useId()
+  const dialog = useRef<HTMLDivElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
+  // Sofort und nicht erst im nächsten Bild: Wer gleich lostippt, darf den Cursor nicht wieder verlieren.
+  useLayoutEffect(() => {
+    if (isOpen && !dialog.current?.contains(document.activeElement)) closeButton.current?.focus()
+  }, [isOpen])
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden'
-      requestAnimationFrame(() => closeButton.current?.focus())
     } else {
       document.body.style.overflow = 'unset'
     }
@@ -37,6 +41,7 @@ export function Modal({ isOpen, onClose, title, children, footer, size = 'md' }:
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div
+        ref={dialog}
         className={`modal modal--${size}`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"

@@ -143,32 +143,3 @@ func (h *EquipmentTypeHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 	response.NoContent(w)
 }
-
-// BulkCreate creates N equipment items from a type template.
-func (h *EquipmentTypeHandler) BulkCreate(w http.ResponseWriter, r *http.Request) {
-	claims := middleware.GetClaims(r.Context())
-	if claims == nil {
-		errors.HandleError(w, errors.ErrUnauthorized)
-		return
-	}
-
-	id, err := parseUUID(chi.URLParam(r, "id"))
-	if err != nil {
-		errors.HandleError(w, err)
-		return
-	}
-
-	var req application.BulkCreateRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		errors.HandleError(w, errors.Wrap(errors.ErrBadRequest, "Ungültiger Request-Body"))
-		return
-	}
-
-	items, err := h.typeService.BulkCreate(r.Context(), id, claims.TenantID, req)
-	if err != nil {
-		errors.HandleError(w, err)
-		return
-	}
-
-	response.Created(w, items)
-}

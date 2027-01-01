@@ -76,7 +76,9 @@ func (s *Service) settle(ctx context.Context) error {
 			}
 			switch outcome {
 			case "delivered":
-				loan.MessageID = nil
+				// Nothing changed for people; the revision stays for open forms.
+				_, err := tx.Exec(ctx, `UPDATE federation_loans SET message_id=NULL WHERE tenant_id=$1 AND id=$2`, loan.TenantID, loan.ID)
+				return wrap("delivered", err)
 			case "rejected":
 				loan.MessageID = nil
 				if err := s.refused(ctx, tx, loan, note); err != nil {
@@ -222,8 +224,10 @@ func (s *Service) receiveDevices(ctx context.Context, loan *Loan) error {
 		next := time.Now().Add(retrySoon) // until people have dealt with it
 		due = &next
 	}
-	// A newer state in the meantime is due by itself.
-	_, err = s.pool.Exec(ctx, `UPDATE federation_loans SET notes=$4,due_at=$5 WHERE tenant_id=$1 AND id=$2 AND state_version=$3`, loan.TenantID, loan.ID, loan.StateVersion, notes, due)
+	// Whatever changed in the meantime, by the partner or by the own people, still
+	// has to reach the stock, even if another process has already looked at it.
+	_, err = s.pool.Exec(ctx, `UPDATE federation_loans SET notes=CASE WHEN revision=$3 THEN $4 ELSE notes END,due_at=CASE WHEN revision=$3 THEN $5 ELSE NOW() END
+		WHERE tenant_id=$1 AND id=$2`, loan.TenantID, loan.ID, loan.Revision, notes, due)
 	return wrap("notes", err)
 }
 

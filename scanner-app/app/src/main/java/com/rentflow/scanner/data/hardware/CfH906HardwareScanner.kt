@@ -35,6 +35,14 @@ class CfH906HardwareScanner(
         // A 300 ms cold start returns reader timeout 48 on physical hardware.
         private const val RFID_POWER_UP_MILLIS = 2000L
         private const val RFID_DEFAULT_PASSWORD = "00000000"
+        /** Strongest first; a module that does not know a value refuses it. */
+        private val RFID_POWER_DBM = intArrayOf(33, 30)
+        /**
+         * Radio profile 13 hears weak answers best. Measured on the DT50S with ten small tags around it:
+         * 10 of 10 read, against 3 to 4 with the factory profile 5. Only modules of type 2 know it.
+         */
+        private const val RFID_PROFILE: Byte = 13
+        private const val RFID_MODULE_WITH_PROFILES = 2
     }
 
     // --- Barcode ---
@@ -180,11 +188,13 @@ class CfH906HardwareScanner(
             if (result == 0) {
                 rfidReader.SetCallBack(rfidCallback)
 
-                // Set maximum RF power for read + write (30 dBm)
+                // The most range: full power and the most sensitive radio profile.
                 try {
-                    rfidReader.SetRfPower(30)
-                    rfidReader.SetWritePower(30)
-                    Log.d(TAG, "RFID read/write power set to 30 dBm (max)")
+                    val read = RFID_POWER_DBM.firstOrNull { rfidReader.SetRfPower(it.toByte()) == 0 }
+                    val write = RFID_POWER_DBM.firstOrNull { rfidReader.SetWritePower(it.toByte()) == 0 }
+                    val profile = if (rfidReader.ModuleType == RFID_MODULE_WITH_PROFILES) rfidReader.SetProfile(RFID_PROFILE) else 0
+                    Log.d(TAG, "RFID power read $read dBm, write $write dBm, profile result $profile")
+                    if (read == null || profile != 0) Log.w(TAG, "RFID reader refused a setting; the range may be shorter")
                 } catch (e: Exception) {
                     Log.w(TAG, "Could not set RF power: ${e.message}")
                 }

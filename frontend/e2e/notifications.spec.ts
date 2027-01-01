@@ -72,5 +72,5 @@ test('jeder Hinweis führt zum Vorgang, auch aus der Glocke', async ({ page }) =
   await page.getByRole('link', { name: 'Hinweis 1' }).click()
   await expect(page).toHaveURL('/invoices/dunning')
   await expect(page.getByRole('link', { name: 'Alle Benachrichtigungen' })).toHaveCount(0)
-  expect(read).toEqual([`/api/v1/notifications/${rows[1].id}/read`])
+  await expect.poll(() => read).toEqual([`/api/v1/notifications/${rows[1].id}/read`])
 })

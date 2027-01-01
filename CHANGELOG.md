@@ -68,6 +68,7 @@ zeigt die Punkte neuerer Versionen unter Einstellungen → Softwareversion an.
 - Behoben: Verbrauchsmaterial wurde auf Angeboten je Miettag berechnet, jetzt je Einheit
 - Aufgeräumte Oberfläche: Menü in Gruppen, neue Startseite, einheitliche Farben und Knöpfe, neue Anmeldeseite
 - Scanner-App: „Mein Tag“ mit Einsätzen, Touren und Aufgaben, Zählerstände bei Ausgabe und Rückgabe, Reinigung melden, helle und dunkle Darstellung
+- Scanner-App: RFID liest weiter und erfasst viele kleine Etiketten auf einmal
 - Scanner-App: Fotos auch bei der Ausgabe; gesperrte Geräte werden beim Packen mit Grund gemeldet
 - Skonto auf Angeboten und Rechnungen: Satz und Frist je Beleg oder als Vorgabe, mit Datum und Betrag gedruckt und in der E-Rechnung; bei der Zahlung und im Bankabgleich wird der Abzug erkannt, die Umsatzsteuer berichtigt und für DATEV gebucht
 - Kaution je Projekt: im Angebot nennen, Eingang, Rückzahlung, Einbehalt und Verrechnung mit einer Rechnung buchen, Quittung als PDF; verwahrtes Geld zählt nicht als Einnahme

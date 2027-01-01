@@ -96,7 +96,9 @@ func TestStaffFromRequestToEnd(t *testing.T) {
 	}
 
 	// The second person follows later, without a word to the partner.
+	// That the partner has received the answer does not outdate an open form.
 	before := a.loan(id)
+	a.until(id, "delivered", status(StatusConfirmed))
 	line := before.Terms.Lines[0].ID
 	both := []Placed{{Line: line, Member: kim}, {Line: line, Member: alex}}
 	full, err := a.loans.Staff(t.Context(), a.caller, id, Input{Revision: before.Revision, Crew: &both})

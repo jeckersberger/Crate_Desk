@@ -87,9 +87,9 @@ test('named list binds existing allocation; packed quantities and partial damage
   expect(writes[1].body).toEqual({ allocation_id: allocation }); expect(writes[3].body).not.toHaveProperty('disposition'); expect(writes[3].body.location_id).toBe(locationA); expect(writes[4].body.location_id).toBe(locationB)
   await page.getByText('Packen und Bewegungen bearbeiten', { exact: true }).click()
   await page.setViewportSize({ width: 1440, height: 1100 })
-  await page.screenshot({ path: 'F:/Codex-screenshots/cratedesk-packlist-desktop.png', fullPage: true })
+  await page.screenshot({ path: test.info().outputPath('cratedesk-packlist-desktop.png'), fullPage: true })
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.screenshot({ path: 'F:/Codex-screenshots/cratedesk-packlist-mobile.png', fullPage: true })
+  await page.screenshot({ path: test.info().outputPath('cratedesk-packlist-mobile.png'), fullPage: true })
 })
 test('eine leere Packliste bleibt leer, wenn die Übernahme abgewählt ist; danach einzeln hinzufügen', async ({ page }) => {
   const writes = await fixture(page, 'create')
@@ -194,9 +194,9 @@ test('source bucket shortage prevents a request and physical selectors render on
   expect(writes).toHaveLength(0)
   await page.getByLabel('Ausgabe aus Lagerort').selectOption(locationA)
   await page.setViewportSize({ width: 1440, height: 1100 })
-  await page.screenshot({ path: 'F:/Codex-screenshots/cratedesk-packing-locations-desktop.png', fullPage: true })
+  await page.screenshot({ path: test.info().outputPath('cratedesk-packing-locations-desktop.png'), fullPage: true })
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.screenshot({ path: 'F:/Codex-screenshots/cratedesk-packing-locations-mobile.png', fullPage: true })
+  await page.screenshot({ path: test.info().outputPath('cratedesk-packing-locations-mobile.png'), fullPage: true })
 })
 test('new pending command cannot replay against another server', async ({ page }) => {
   const writes = await fixture(page, 'lost-move'); await checkout(page)
