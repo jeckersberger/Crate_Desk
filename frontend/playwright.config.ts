@@ -11,6 +11,7 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     headless: true,
     screenshot: 'only-on-failure',
+    trace: process.env.CI ? 'retain-on-failure' : 'off',
   },
   webServer: {
     command: `npm run dev -- --port ${port} --strictPort`,

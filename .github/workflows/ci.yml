@@ -180,3 +180,10 @@ jobs:
       - name: Browser contract tests
         working-directory: frontend
         run: npx playwright test --workers=2 --shard=${{ matrix.part }}/4
+      - name: Keep traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-tests-${{ matrix.part }}
+          path: frontend/test-results
+          retention-days: 7

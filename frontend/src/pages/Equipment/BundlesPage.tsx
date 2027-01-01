@@ -298,7 +298,9 @@ function BundlesPage() {
                 )}
               </div>
 
-              {detailItems.length === 0 ? (
+              {!bundleDetail ? (
+                <p role="status">Wird geladen…</p>
+              ) : detailItems.length === 0 ? (
                 <div className="bundle-detail-panel__no-items">
                   <p>Dieses Set enthält noch keine Artikel.</p>
                   {canEdit && (

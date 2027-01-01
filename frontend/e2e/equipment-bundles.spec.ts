@@ -50,6 +50,18 @@ test('malformed bundle detail never claims that the bundle has no items', async 
   await expect(page.getByText('Dieses Set enthält noch keine Artikel.')).toHaveCount(0)
 })
 
+test('while the bundle loads, nothing claims that it is empty', async ({ page }) => {
+  await setup(page, 'ok', 'manager')
+  let answer = () => {}
+  const held = new Promise<void>(resolve => { answer = resolve })
+  await page.route(`**/api/v1/equipment-bundles/${bundleId}`, async route => { await held; await route.fallback() })
+  await page.getByText('PA Set', { exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Wird geladen…' })).toBeVisible()
+  await expect(page.getByText('Dieses Set enthält noch keine Artikel.')).toHaveCount(0)
+  answer()
+  await expect(page.getByText('Line Array', { exact: true })).toBeVisible()
+})
+
 test('viewer sees bundle contents without forbidden write actions', async ({ page }) => {
   await setup(page, 'ok', 'viewer')
   await expect(page.getByRole('button', { name: 'Neues Set' })).toHaveCount(0)
