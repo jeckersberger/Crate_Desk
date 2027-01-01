@@ -22,7 +22,7 @@ for (const status of ['accepted', 'unknown', 'failure']) test(`SMTP test reports
   await expect(page.getByText(status === 'accepted' ? 'Vom SMTP-Server angenommen.' : status === 'unknown' ? 'Versandstatus unbekannt.' : 'SMTP-Versuch fehlgeschlagen.', { exact: false })).toBeVisible(); expect(f.tests[0]).toMatchObject({ to: 'capture@example.invalid', expected_revision: 4 }); expect(f.tests[0].operation_id).toBeTruthy()
 })
 test('lost SMTP test reply reload retries same operation without a fresh send', async ({ page }) => {
-  const f = await settingsFixture(page, 'lost'); await page.getByLabel('Testempfänger').fill('capture@example.invalid'); await page.getByRole('button', { name: 'Test-E-Mail senden' }).click(); await expect(page.getByRole('heading', { name: 'Unbestätigter SMTP-Test' })).toBeVisible(); await page.reload(); await page.getByRole('button', { name: 'Gespeicherten Teststatus erneut abrufen' }).click(); await expect(page.getByText('Vom SMTP-Server angenommen.', { exact: false })).toBeVisible(); expect(f.tests).toHaveLength(2); expect(f.tests[1]).toEqual(f.tests[0])
+  const f = await settingsFixture(page, 'lost'); await page.getByLabel('Testempfänger').fill('capture@example.invalid'); await page.getByRole('button', { name: 'Test-E-Mail senden' }).click(); await expect(page.getByRole('button', { name: 'Gespeicherten Teststatus erneut abrufen' })).toBeEnabled(); await page.reload(); await page.getByRole('button', { name: 'Gespeicherten Teststatus erneut abrufen' }).click(); await expect(page.getByText('Vom SMTP-Server angenommen.', { exact: false })).toBeVisible(); expect(f.tests).toHaveLength(2); expect(f.tests[1]).toEqual(f.tests[0])
 })
 test('wrong SMTP receipt remains pending and account switch hides prior state', async ({ page }) => {
   const f = await settingsFixture(page, 'wrong-receipt'); await page.getByLabel('Testempfänger').fill('capture@example.invalid'); await page.getByRole('button', { name: 'Test-E-Mail senden' }).click(); await expect(page.getByRole('heading', { name: 'Unbestätigter SMTP-Test' })).toBeVisible()
@@ -39,7 +39,7 @@ test('interrupted SMTP attempt remains recoverable until exact retry returns a t
     return route.fulfill({ json: { data: { operation_id: c.operation_id, tenant_id: tenant, actor_id: actor, revision: c.expected_revision, to: c.to, status: 'unknown', code: 'interrupted_attempt', attempted_at: '2026-09-28T12:00:00Z' }, error: null } })
   })
   await page.getByLabel('Testempfänger').fill('capture@example.invalid'); await page.getByRole('button', { name: 'Test-E-Mail senden' }).click()
-  await expect(page.getByRole('heading', { name: 'Unbestätigter SMTP-Test' })).toBeVisible(); await page.reload()
+  await expect(page.getByRole('button', { name: 'Gespeicherten Teststatus erneut abrufen' })).toBeEnabled(); await page.reload()
   await page.getByRole('button', { name: 'Gespeicherten Teststatus erneut abrufen' }).click(); await expect(page.getByText('Vom SMTP-Server angenommen.', { exact: false })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Unbestätigter SMTP-Test' })).toHaveCount(0); expect(f.tests).toHaveLength(2); expect(f.tests[1]).toEqual(f.tests[0])
 })

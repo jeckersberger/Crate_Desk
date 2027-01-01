@@ -5,6 +5,7 @@ import EmptyState from '../../components/EmptyState/EmptyState'
 import { Input } from '../../components/Form/Input'
 import { Select } from '../../components/Form/Select'
 import { Modal } from '../../components/Modal/Modal'
+import { useDebounced } from '../../hooks/useDebounced'
 import { counted, formatMoney } from '../../services/finance'
 import { bankingApi, cashDiscount, invoicesApi, openAmount } from '../../services/invoices'
 import { wireError } from '../../services/moduleWire'
@@ -18,7 +19,8 @@ const MAX_BYTES = 10 * 1024 * 1024
 
 function ConfirmMatch({ transaction, onClose }: { transaction: BankTransaction; onClose: () => void }) {
   const [term, setTerm] = useState(''), [invoiceId, setInvoiceId] = useState(transaction.matched_invoice_id ?? '')
-  const invoices = useQuery({ queryKey: ['finance', 'open-invoices', term.trim()], queryFn: () => invoicesApi.list({ status: 'open', q: term.trim() || undefined }, 1, 100) })
+  const search = useDebounced(term.trim())
+  const invoices = useQuery({ queryKey: ['finance', 'open-invoices', search], queryFn: () => invoicesApi.list({ status: 'open', q: search || undefined }, 1, 100) })
   const rows = (invoices.data?.items ?? []).filter(invoice => openAmount(invoice) > 0), listed = rows.find(row => row.id === invoiceId)
   const single = useQuery({ queryKey: ['finance', 'invoice', invoiceId], queryFn: () => invoicesApi.get(invoiceId), enabled: !!invoiceId && !listed && !invoices.isPending })
   const [accepted, setAccepted] = useState(false)

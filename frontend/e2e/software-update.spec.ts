@@ -81,3 +81,20 @@ test('an update is requested for outdated scanners and stays open until the devi
   await expect(page.getByText('Kein Scanner wartet auf dieses Update.')).toBeVisible({ timeout: 10_000 })
   await expect(page.getByRole('button', { name: 'Scanner aktualisieren' })).toBeDisabled()
 })
+
+test('the setup guide explains what is missing instead of showing a code that cannot work', async ({ page }) => {
+  let address: string | null = null
+  await signIn(page)
+  await page.route('**/scanner-app/latest.json', route => address === null ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ json: { version: '2.5.0', version_code: 20500, file: address } }))
+  await mockApi(page, (request, url) => url.pathname === '/api/v1/scanner/devices' ? { data: [] } : undefined)
+  await page.goto('/settings/scanner-devices')
+  await expect(page.getByText('Auf diesem Server liegt noch keine Scanner-App.')).toContainText('bash scripts/fetch-scanner.sh')
+  address = '../../fremd.apk'
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('konnte nicht gelesen werden')
+  address = 'a.apk'
+  await page.reload()
+  test.skip(process.env.E2E_HTTP === '1', 'needs the address of this computer')
+  await expect(page.getByText('die nur dieser Rechner kennt')).toBeVisible()
+  await expect(page.getByRole('img', { name: 'QR-Code zum Herunterladen der Scanner-App' })).toHaveCount(0)
+})

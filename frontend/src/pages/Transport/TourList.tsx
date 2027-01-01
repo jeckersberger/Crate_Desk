@@ -32,12 +32,12 @@ interface TourListProps {
 export function TourList({ id, projectId, vehicleId, initialStatus = 'open', mine, emptyText }: TourListProps) {
   const [status, setStatus] = useState<StatusFilter>(initialStatus)
   const [page, setPage] = useState(1)
-  const names = useTourNames()
   const { data, isLoading, error, refetch, isPlaceholderData } = useQuery({
     queryKey: ['transport', 'tours', projectId, vehicleId, mine, status, page],
     queryFn: ({ signal }) => transportApi.listTours({ status, project_id: projectId, vehicle_id: vehicleId, mine }, page, PER_PAGE, signal),
     placeholderData: keepPreviousData,
   })
+  const names = useTourNames(data?.items ?? [])
   const pages = Math.max(1, Math.ceil((data?.total ?? 0) / PER_PAGE))
   const target = (tour: Tour) => tour.delivery_address || tour.pickup_address
 

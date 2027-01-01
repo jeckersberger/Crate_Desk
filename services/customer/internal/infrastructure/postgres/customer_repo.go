@@ -116,8 +116,15 @@ func (r *CustomerRepo) GetByID(ctx context.Context, id uuid.UUID, tenantID uuid.
 
 // List returns a filtered, paginated list of customers for a tenant plus total count.
 func (r *CustomerRepo) List(ctx context.Context, tenantID uuid.UUID, filter domain.CustomerFilter) ([]*domain.Customer, int64, error) {
-	conditions := []string{"tenant_id = $1", "COALESCE(is_active,TRUE) = $2"}
-	args := []any{tenantID, !filter.Archived}
+	conditions := []string{"tenant_id = $1"}
+	args := []any{tenantID}
+	if filter.IDs != nil {
+		args = append(args, filter.IDs)
+		conditions = append(conditions, "id = ANY($2)")
+	} else {
+		args = append(args, !filter.Archived)
+		conditions = append(conditions, "COALESCE(is_active,TRUE) = $2")
+	}
 	if strings.TrimSpace(filter.Search) != "" {
 		args = append(args, likePattern(filter.Search))
 		conditions = append(conditions, fmt.Sprintf(customerSearch, len(args)))

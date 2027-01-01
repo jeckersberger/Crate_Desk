@@ -46,7 +46,7 @@ test('nach der Zusage führen drei Klicks durch Auftragsbestätigung, Versand un
   await act(page, 'Per E-Mail senden').click()
   await expect(step(page, 'Auftragsbestätigung senden')).toContainText('an kunde@example.invalid')
   await expect(act(page, 'Per E-Mail senden')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'AB-2026-00001 erneut senden' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'AB-2026-00001 erneut senden' })).toBeEnabled()
 
   await act(page, 'Projekt bestätigen').click()
   await expect(step(page, 'Projekt bestätigen').getByText('Erledigt')).toBeVisible()

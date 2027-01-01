@@ -20,7 +20,7 @@ import { useCanManageTransport, useCanRunTour, useTourNames, useTransportMutatio
 import './Transport.scss'
 
 function TourData({ tour }: { tour: Tour }) {
-  const names = useTourNames()
+  const names = useTourNames([tour])
   return (
     <dl className="detail-card__content">
       <DetailRow label="Projekt">{tour.project_id ? <Link to={`/projects/${tour.project_id}`}>{names.project(tour)}</Link> : 'Ohne Projekt'}</DetailRow>

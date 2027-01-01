@@ -77,6 +77,22 @@ test('project list UI advances page and searches beyond the current page', async
   expect(f.requests.at(-1)?.searchParams.get('view')).toBe('all')
 })
 
+test('Suche: eine Tipp-Pause löst genau eine Anfrage aus, das Suchwort bleibt in der Adresse', async ({ page }) => {
+  const f = await fixture(page); await page.goto('/projects')
+  await expect(page.locator('.projectRow')).toHaveCount(20)
+  f.requests.length = 0
+  const search = page.getByLabel('Projekte suchen')
+  await search.pressSequentially('Projekt 349', { delay: 15 })
+  await expect(page.locator('.projectRow')).toHaveCount(1)
+  expect(f.requests.map(x => x.search)).toEqual(['?page=1&per_page=20&search=Projekt+349&view=all'])
+  await page.reload()
+  await expect(search).toHaveValue('Projekt 349')
+  await expect(page.locator('.projectRow')).toHaveCount(1)
+  await search.fill('')
+  await expect(page).toHaveURL(/\/projects$/)
+  await expect(page.locator('.projectRow')).toHaveCount(20)
+})
+
 test('project list calendar entry opens the complete monthly calendar from page two', async ({ page }) => {
   const f = await fixture(page); await page.goto('/projects')
   await expect(page.locator('.projectRow')).toHaveCount(20)

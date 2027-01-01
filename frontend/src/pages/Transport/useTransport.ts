@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useProjectRefs } from '../../hooks/useProjectRefs'
 import { usePermissions } from '../../services/roles'
 import { canManageTransport, transportApi, transportError } from '../../services/transport'
 import { useAuthStore } from '../../stores/authStore'
@@ -16,11 +17,10 @@ export function useCanRunTour(tour: Tour | undefined): boolean {
 
 export const useVehicles = () => useQuery({ queryKey: ['transport', 'vehicles'], queryFn: ({ signal }) => transportApi.listVehicles(signal) })
 export const useDrivers = () => useQuery({ queryKey: ['transport', 'drivers'], queryFn: ({ signal }) => transportApi.listDrivers(signal) })
-export const useProjects = () => useQuery({ queryKey: ['transport', 'projects'], queryFn: ({ signal }) => transportApi.listProjects(signal) })
 
-/** Löst die Verweise einer Tour in Namen auf. */
-export function useTourNames() {
-  const vehicles = useVehicles(), drivers = useDrivers(), projects = useProjects()
+/** Löst die Verweise der Touren in Namen auf. */
+export function useTourNames(tours: Tour[]) {
+  const vehicles = useVehicles(), drivers = useDrivers(), projects = useProjectRefs(tours.map(tour => tour.project_id))
   const name = (id: string | null, query: { data?: { id: string; name: string }[]; isLoading: boolean }) => {
     if (!id) return '–'
     return query.data?.find(entry => entry.id === id)?.name ?? (query.isLoading ? 'Wird geladen…' : 'Name nicht verfügbar')
@@ -29,7 +29,7 @@ export function useTourNames() {
     isLoading: vehicles.isLoading || drivers.isLoading || projects.isLoading,
     vehicle: (tour: Tour) => name(tour.vehicle_id, vehicles),
     driver: (tour: Tour) => name(tour.driver_id, drivers),
-    project: (tour: Tour) => name(tour.project_id, projects),
+    project: (tour: Tour) => name(tour.project_id, { data: Object.values(projects.data ?? {}), isLoading: projects.isFetching }),
   }
 }
 

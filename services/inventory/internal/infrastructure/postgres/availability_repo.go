@@ -19,11 +19,25 @@ func validAvailabilityWindow(from, to time.Time) bool {
 	return !from.IsZero() && to.After(from) && rental.BillingDays(from, to, rental.BillingCalendar) <= domain.AvailabilityMaxDays
 }
 func (r *AvailabilityRepo) GetEquipmentAvailability(ctx context.Context, tenant, id uuid.UUID, from, to time.Time) (*domain.EquipmentAvailability, error) {
+	result, err := r.GetEquipmentAvailabilities(ctx, tenant, []domain.EquipmentWindow{{EquipmentID: id, From: from, To: to}})
+	if err != nil {
+		return nil, err
+	}
+	return result[0], nil
+}
+
+// GetEquipmentAvailabilities answers several devices, each for its own period,
+// from one snapshot and in the given order.
+func (r *AvailabilityRepo) GetEquipmentAvailabilities(ctx context.Context, tenant uuid.UUID, windows []domain.EquipmentWindow) ([]*domain.EquipmentAvailability, error) {
 	if tenant == uuid.Nil {
 		return nil, apperrors.ErrUnauthorized
 	}
-	if id == uuid.Nil || !validAvailabilityWindow(from, to) {
-		return nil, badCommand("Bitte ein Gerät und einen gültigen Zeitraum von höchstens 366 Tagen wählen.")
+	ids := make([]uuid.UUID, 0, len(windows))
+	for _, w := range windows {
+		if w.EquipmentID == uuid.Nil || !validAvailabilityWindow(w.From, w.To) {
+			return nil, badCommand("Bitte ein Gerät und einen gültigen Zeitraum von höchstens 366 Tagen wählen.")
+		}
+		ids = append(ids, w.EquipmentID)
 	}
 	tx, err := r.pool.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
 	if err != nil {
@@ -34,24 +48,27 @@ func (r *AvailabilityRepo) GetEquipmentAvailability(ctx context.Context, tenant,
 	if err = tx.QueryRow(ctx, `SELECT transaction_timestamp()`).Scan(&now); err != nil {
 		return nil, err
 	}
-	result, err := equipmentAvailability(ctx, tx, tenant, id, from, to, now)
+	facts, err := loadStockFacts(ctx, tx, tenant, ids, now, false)
 	if err != nil {
 		return nil, err
 	}
-	if err = tx.Commit(ctx); err != nil {
-		return nil, err
+	result := make([]*domain.EquipmentAvailability, 0, len(windows))
+	for _, w := range windows {
+		detail, err := facts.availability(w.EquipmentID, w.From, w.To, now)
+		if err != nil {
+			return nil, err
+		}
+		result = append(result, detail)
 	}
-	return result, nil
+	return result, tx.Commit(ctx)
 }
-func equipmentAvailability(ctx context.Context, tx pgx.Tx, tenant, id uuid.UUID, from, to, now time.Time) (*domain.EquipmentAvailability, error) {
-	stock, err := stockSnapshot(ctx, tx, tenant, id, now, false)
+
+func (f *stockFacts) availability(id uuid.UUID, from, to, now time.Time) (*domain.EquipmentAvailability, error) {
+	stock, err := f.snapshot(id, now)
 	if err != nil {
 		return nil, err
 	}
-	result := &domain.EquipmentAvailability{EquipmentID: id, From: from, To: to, AsOf: now, StockRevision: stock.StockRevision, TotalQty: stock.QuantityTotal, Blocked: stock.QuantityBlocked, InTransit: stock.QuantityInTransit, Held: stock.QuantityHeld, Holds: stock.Holds, PreparedRemaining: stock.PreparedRemaining, QuantityOutstanding: stock.QuantityOutstanding, IsActive: stock.IsActive, Condition: stock.Condition, Status: stock.Status, ReconciliationRequired: stock.ReconciliationRequired, Provenance: domain.AvailabilityProvenance, Bookings: []domain.AvailabilityBooking{}}
-	if err = tx.QueryRow(ctx, `SELECT name FROM equipment WHERE tenant_id=$1 AND id=$2`, tenant, id).Scan(&result.EquipmentName); err != nil {
-		return nil, err
-	}
+	result := &domain.EquipmentAvailability{EquipmentID: id, EquipmentName: f.rows[id].name, From: from, To: to, AsOf: now, StockRevision: stock.StockRevision, TotalQty: stock.QuantityTotal, Blocked: stock.QuantityBlocked, InTransit: stock.QuantityInTransit, Held: stock.QuantityHeld, Holds: stock.Holds, PreparedRemaining: stock.PreparedRemaining, QuantityOutstanding: stock.QuantityOutstanding, IsActive: stock.IsActive, Condition: stock.Condition, Status: stock.Status, ReconciliationRequired: stock.ReconciliationRequired, Provenance: domain.AvailabilityProvenance, Bookings: []domain.AvailabilityBooking{}}
 	pool := stock.QuantityTotal - stock.QuantityBlocked - stock.QuantityInTransit - stock.QuantityHeld
 	if pool < 0 {
 		pool = 0
@@ -62,25 +79,13 @@ func equipmentAvailability(ctx context.Context, tx pgx.Tx, tenant, id uuid.UUID,
 	if stockServiceable(stock) && !stock.ReconciliationRequired {
 		result.Capacity = pool
 	}
-	rows, err := tx.Query(ctx, `SELECT `+allocationColumns+` FROM rental_allocations WHERE tenant_id=$1 AND equipment_id=$2 AND status<>'released' AND quantity>returned+returned_damaged ORDER BY id`, tenant, id)
-	if err != nil {
-		return nil, err
-	}
 	allocations := []rental.Allocation{}
-	for rows.Next() {
-		a, err := scanAllocation(rows)
-		if err != nil {
-			rows.Close()
-			return nil, err
+	for _, a := range f.allocations[id] {
+		if a.Status != "released" && a.Quantity > a.Returned+a.ReturnedDamaged {
+			allocations = append(allocations, a)
 		}
-		allocations = append(allocations, a)
 	}
-	err = rows.Err()
-	rows.Close()
-	if err != nil {
-		return nil, err
-	}
-	plan, err := loadTurnaroundPlan(ctx, tx, tenant, id, now)
+	plan, err := f.plan(id)
 	if err != nil {
 		return nil, err
 	}
@@ -145,13 +150,21 @@ func (r *AvailabilityRepo) GetTypeAvailability(ctx context.Context, tenant uuid.
 	if err != nil {
 		return nil, err
 	}
+	ids := make([]uuid.UUID, 0, len(equipment))
+	for _, e := range equipment {
+		ids = append(ids, e.id)
+	}
+	facts, err := loadStockFacts(ctx, tx, tenant, ids, now, false)
+	if err != nil {
+		return nil, err
+	}
 	type typeGroup struct {
 		summary   domain.TypeAvailabilitySummary
 		intervals [][]domain.AvailabilityInterval
 	}
 	groups := map[string]*typeGroup{}
 	for _, e := range equipment {
-		detail, err := equipmentAvailability(ctx, tx, tenant, e.id, filter.From, filter.To, now)
+		detail, err := facts.availability(e.id, filter.From, filter.To, now)
 		if err != nil {
 			return nil, err
 		}

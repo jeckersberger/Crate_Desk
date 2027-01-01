@@ -423,12 +423,12 @@ func (m *mockReservationRepo) GetByID(_ context.Context, id, tenantID uuid.UUID)
 	return nil, domain.ErrReservationNotFound
 }
 
-func (m *mockReservationRepo) List(_ context.Context, tenantID uuid.UUID) ([]*domain.Reservation, error) {
+func (m *mockReservationRepo) List(_ context.Context, tenantID uuid.UUID, project, equipment *uuid.UUID) ([]*domain.Reservation, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	var result []*domain.Reservation
 	for _, r := range m.reservations {
-		if r.TenantID == tenantID {
+		if r.TenantID == tenantID && (project == nil || r.ProjectID == *project) && (equipment == nil || r.EquipmentID == *equipment) {
 			result = append(result, r)
 		}
 	}

@@ -185,8 +185,8 @@ func (s *ProjectCreationService) reserve(ctx context.Context, caller Caller, pro
 	case pending.Status == rental.RequirementCancelled:
 		return s.shortage(ctx, caller, item, &pending.ID, apperrors.Wrap(apperrors.ErrConflict, "Die Reservierung wurde inzwischen storniert"))
 	}
-	confirmed, err := s.reservations.UpdateAuthoritative(ctx, caller.Auth, pending.ID, caller.Tenant, UpdateReservationStatusRequest{
-		OperationID: creationOperation(project, "confirm", item.ID), Status: rental.RequirementConfirmed}, "status")
+	confirmed, err := s.reservations.changeStatus(ctx, caller.Auth, caller.Tenant, UpdateReservationStatusRequest{
+		OperationID: creationOperation(project, "confirm", item.ID), Status: rental.RequirementConfirmed}, "status", *pending)
 	if err != nil {
 		return s.shortage(ctx, caller, item, &pending.ID, err)
 	}

@@ -72,6 +72,7 @@ const card = (page: Page, name: string) => page.getByRole('article', { name })
 const open = async (page: Page) => { await page.goto('/federation'); await page.getByRole('tab', { name: 'Partnerfirmen' }).click() }
 
 test('Partner einladen: Code erzeugen, kopieren und wieder zurückziehen', async ({ page, context }) => {
+  test.skip(!!process.env.E2E_HTTP, 'Ohne HTTPS lässt sich die Zwischenablage nicht auslesen')
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   const state = await service(page)
   await open(page)

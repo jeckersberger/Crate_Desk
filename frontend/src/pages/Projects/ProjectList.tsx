@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { FolderOpen } from 'lucide-react'
@@ -34,22 +34,24 @@ function ProjectListPage() {
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
+  const search = params.get('q') ?? ''
+  const [text, setText] = useState(search)
   const [status, setStatus] = useState<ProjectStatus | ''>('')
   const view = VIEWS.find(entry => entry.id === params.get('view')) ?? VIEWS[0]
 
-  const openView = (id: ProjectView) => {
-    setParams(id === 'current' ? {} : { view: id }, { replace: true })
+  // Ansicht und Suchwort wechseln gemeinsam, sonst fragt die Liste kurz nach einer falschen Mischung.
+  const openView = (id: ProjectView, term = search) => {
+    setParams({ ...(id === 'current' ? {} : { view: id }), ...(term ? { q: term } : {}) }, { replace: true })
     setPage(1)
     if (status && !VIEWS.find(entry => entry.id === id)!.statuses.includes(status)) setStatus('')
   }
   // Wer sucht, meint alle Projekte, nicht nur die der geöffneten Ansicht.
-  const changeSearch = (text: string) => {
-    if (!search && text) openView('all')
-    if (search && !text) openView('current')
-    setSearch(text)
-    setPage(1)
-  }
+  useEffect(() => {
+    const term = text.trim()
+    if (term === search) return
+    const timer = setTimeout(() => openView(!search ? 'all' : !term ? 'current' : view.id, term), 300)
+    return () => clearTimeout(timer)
+  })
 
   const counts = useQuery({ queryKey: ['project-list', 'counts'], queryFn: projectApi.counts, staleTime: 60_000 })
   const { data, isLoading, error, refetch } = useQuery({
@@ -95,7 +97,7 @@ function ProjectListPage() {
       </div>
 
       <div className="projectFilters">
-        <Input type="text" aria-label="Projekte suchen" placeholder="Nach Projektname oder Beschreibung suchen..." value={search} onChange={event => changeSearch(event.target.value)} />
+        <Input type="text" aria-label="Projekte suchen" placeholder="Nach Projektname oder Beschreibung suchen..." value={text} onChange={event => setText(event.target.value)} />
         <Select aria-label="Status" value={status} onChange={event => { setStatus(event.target.value as ProjectStatus | ''); setPage(1) }}
           options={[{ value: '', label: 'Jeder Status' }, ...PROJECT_STATUS_OPTIONS.filter(option => view.statuses.includes(option.value))]} />
       </div>

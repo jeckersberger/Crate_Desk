@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Input } from '../../components/Form/Input'
 import { findMailContacts } from '../../services/mail'
-import { useDebounced } from './useDebounced'
+import { useDebounced } from '../../hooks/useDebounced'
 
 interface RecipientFieldProps {
   id: string

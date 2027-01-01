@@ -46,9 +46,16 @@ func (h *ProjectHandler) List(w http.ResponseWriter, r *http.Request) {
 	p := pagination.Parse(r)
 	q := r.URL.Query()
 
+	ids, err := pagination.ParseIDs(r)
+	if err != nil {
+		errors.HandleError(w, err)
+		return
+	}
+
 	filter := domain.ProjectFilter{
 		Page:    p.Page,
 		PerPage: p.PerPage,
+		IDs:     ids,
 	}
 	if v := q.Get("status"); v != "" {
 		filter.Status = &v

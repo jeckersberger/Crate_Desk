@@ -2,6 +2,15 @@
 # Die Content-Security-Policy der Oberflaeche steht in frontend/nginx.conf.
 http:
   middlewares:
+    # Listen werden gepackt uebertragen; das zaehlt vor allem unterwegs und hinter einem Hausanschluss.
+    # Fotos, PDF und Sicherungen sind schon gepackt, die Dateien der Oberflaeche packt nginx selbst.
+    compress:
+      compress:
+        includedContentTypes:
+          - application/json
+          - text/calendar
+          - text/csv
+          - text/plain
     security-headers:
       headers:
         contentTypeNosniff: true

@@ -17,7 +17,9 @@ services:
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-cratedesk} -d postgres"]
+      # Über das Netzwerk fragen: Bei der Ersteinrichtung antwortet die Datenbank
+      # intern schon, nimmt aber noch keine Verbindungen der Dienste an.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER:-cratedesk} -d postgres"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -63,7 +65,7 @@ services:
       # Nur von diesen Adressen wird die weitergereichte Absenderadresse uebernommen (Reverse-Proxy, Tunnel).
       - "--entrypoints.web.forwardedheaders.trustedips=${TRUSTED_PROXIES:-127.0.0.1/32}"
       - "--providers.file.filename=/etc/traefik/security-headers.yml"
-      - "--entrypoints.web.http.middlewares=security-headers@file"
+      - "--entrypoints.web.http.middlewares=security-headers@file,compress@file"
       - "--log.level=${TRAEFIK_LOG_LEVEL:-INFO}"
     ports:
       # Das TLS endet vor CrateDesk (Reverse-Proxy, Tunnel). Laeuft der auf demselben Geraet, genuegt 127.0.0.1.

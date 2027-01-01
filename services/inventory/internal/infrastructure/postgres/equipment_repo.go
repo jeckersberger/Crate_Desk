@@ -277,6 +277,11 @@ func (r *EquipmentRepo) List(ctx context.Context, tenantID uuid.UUID, filter dom
 	args := []interface{}{tenantID}
 	argIdx := 2
 
+	if filter.IDs != nil {
+		conditions = append(conditions, fmt.Sprintf("id = ANY($%d)", argIdx))
+		args = append(args, filter.IDs)
+		argIdx++
+	}
 	if filter.CategoryID != nil {
 		conditions = append(conditions, fmt.Sprintf("category_id = $%d", argIdx))
 		args = append(args, *filter.CategoryID)

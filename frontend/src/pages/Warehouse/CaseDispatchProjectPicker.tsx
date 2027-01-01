@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useDebounced } from '../../hooks/useDebounced'
 import { projectApi } from '../../services/api'
 import { assertDispatchOwner, type DispatchOwner } from '../../services/caseDispatchStorage'
 import { rentalError } from '../../services/projectRental'
@@ -9,8 +10,9 @@ import type { Project } from '../../types/project'
 export interface DispatchProjectChoice { id: string; name: string }
 export function CaseDispatchProjectPicker({ scope, disabled, selected, choose }: { scope: DispatchOwner; disabled: boolean; selected: DispatchProjectChoice | null; choose: (project: DispatchProjectChoice) => void }) {
   const [search, setSearch] = useState(''), [page, setPage] = useState(1)
-  const projects = useQuery({ queryKey: ['case-dispatch-projects', scope, search, page], retry: false, gcTime: 0, queryFn: async ({ signal }) => {
-    assertDispatchOwner(scope); const result = await projectApi.list(page, 20, { search, signal }); assertDispatchOwner(scope); return result
+  const term = useDebounced(search)
+  const projects = useQuery({ queryKey: ['case-dispatch-projects', scope, term, page], retry: false, gcTime: 0, queryFn: async ({ signal }) => {
+    assertDispatchOwner(scope); const result = await projectApi.list(page, 20, { search: term, signal }); assertDispatchOwner(scope); return result
   } })
   return <div><p>Projekt: <strong>{selected?.name || 'Noch nicht ausgewählt'}</strong></p><details><summary>Projekt auswählen</summary>
     <label>Projekt suchen<input disabled={disabled} value={search} maxLength={200} placeholder="Name oder Beschreibung" onChange={e => { setSearch(e.target.value); setPage(1) }} /></label>

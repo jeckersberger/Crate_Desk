@@ -4,10 +4,10 @@ import { wireReader, wireRequest } from './moduleWire'
 
 export interface ScannerDevice {
   id: string; deviceId: string; name: string; type: string; ringing: boolean; lastSeen: string | null
-  /** Leer bei App-Versionen vor 2.4.0; diese kennen auch das angestoßene Update nicht. */
+  /** Leer bei sehr alten App-Versionen; diese kennen auch das angestoßene Update nicht. */
   appVersion: string; appVersionCode: number; updatePending: boolean
 }
-export interface PublishedApp { version: string; versionCode: number }
+export interface PublishedApp { version: string; versionCode: number; file: string }
 
 const BASE = '/api/v1/scanner/devices'
 
@@ -37,5 +37,7 @@ export async function publishedApp(): Promise<PublishedApp | null> {
   if (answer.status === 404 || (answer.ok && !answer.headers.get('content-type')?.includes('json'))) return null
   if (!answer.ok) throw new Error('Die bereitgestellte App-Version konnte nicht gelesen werden.')
   const read = wireReader(await answer.json(), 'Scanner-App')
-  return { version: read.text('version'), versionCode: read.number('version_code') }
+  const file = read.text('file')
+  if (!/^[\w-][\w.-]*\.apk$/.test(file)) throw new Error('Die bereitgestellte App-Version konnte nicht gelesen werden.')
+  return { version: read.text('version'), versionCode: read.number('version_code'), file }
 }

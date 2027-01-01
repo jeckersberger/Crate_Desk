@@ -99,10 +99,16 @@ func (s *ReservationService) UpdateAuthoritative(ctx context.Context, auth strin
 	if err != nil {
 		return nil, err
 	}
+	return s.changeStatus(ctx, auth, tenant, req, action, *existing)
+}
+
+// changeStatus is for a reservation that was read a moment ago. The current
+// revision is checked with the stock either way.
+func (s *ReservationService) changeStatus(ctx context.Context, auth string, tenant uuid.UUID, req UpdateReservationStatusRequest, action string, known domain.Reservation) (*domain.Reservation, error) {
 	return s.executeReservation(ctx, auth, tenant, req.OperationID, action, struct {
 		ID      uuid.UUID
 		Request UpdateReservationStatusRequest
-	}{id, req}, *existing)
+	}{known.ID, req}, known)
 }
 
 func (s *ReservationService) executeReservation(ctx context.Context, auth string, tenant, op uuid.UUID, action string, request any, original domain.Reservation) (*domain.Reservation, error) {

@@ -2,7 +2,6 @@ package postgres
 
 import (
 	"context"
-	"errors"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jeckersberger/EquipFlow/pkg/common/database"
@@ -37,51 +36,28 @@ func stockLocked(ctx context.Context, tx pgx.Tx, tenant, equipment uuid.UUID, no
 	return stockSnapshot(ctx, tx, tenant, equipment, now, true)
 }
 func stockSnapshot(ctx context.Context, tx pgx.Tx, tenant, equipment uuid.UUID, now time.Time, lock bool) (rental.StockSnapshot, error) {
-	s := rental.StockSnapshot{EquipmentID: equipment, Conflicts: []rental.StockConflict{}}
-	var missing bool
-	query := `SELECT stock_revision,COALESCE(quantity_total,0),COALESCE(quantity_available,0),quantity_blocked,quantity_in_transit,COALESCE(condition,''),COALESCE(status,''),COALESCE(is_active,false),quantity_total IS NULL OR quantity_available IS NULL OR condition IS NULL OR status IS NULL FROM equipment WHERE tenant_id=$1 AND id=$2`
-	if lock {
-		query += " FOR UPDATE"
+	facts, err := loadStockFacts(ctx, tx, tenant, []uuid.UUID{equipment}, now, lock)
+	if err != nil {
+		return rental.StockSnapshot{EquipmentID: equipment, Conflicts: []rental.StockConflict{}}, err
 	}
-	err := tx.QueryRow(ctx, query, tenant, equipment).Scan(&s.StockRevision, &s.QuantityTotal, &s.QuantityAvailable, &s.QuantityBlocked, &s.QuantityInTransit, &s.Condition, &s.Status, &s.IsActive, &missing)
-	if errors.Is(err, pgx.ErrNoRows) {
+	return facts.snapshot(equipment, now)
+}
+
+// snapshot applies the stock rules to facts that were read before.
+func (f *stockFacts) snapshot(equipment uuid.UUID, now time.Time) (rental.StockSnapshot, error) {
+	s := rental.StockSnapshot{EquipmentID: equipment, Conflicts: []rental.StockConflict{}}
+	row, found := f.rows[equipment]
+	if !found {
 		return s, apperrors.ErrNotFound
 	}
-	if err != nil {
-		return s, err
-	}
-	rows, err := tx.Query(ctx, `SELECT `+allocationColumns+` FROM rental_allocations WHERE tenant_id=$1 AND equipment_id=$2 ORDER BY id`, tenant, equipment)
-	if err != nil {
-		return s, err
-	}
-	allocations := []rental.Allocation{}
-	for rows.Next() {
-		a, err := scanAllocation(rows)
-		if err != nil {
-			rows.Close()
-			return s, err
-		}
+	s.StockRevision, s.QuantityTotal, s.QuantityAvailable = row.revision, row.total, row.available
+	s.QuantityBlocked, s.QuantityInTransit = row.blocked, row.transit
+	s.Condition, s.Status, s.IsActive = row.condition, row.status, row.active
+	for _, a := range f.allocations[equipment] {
 		s.QuantityOutstanding += int64(a.Outstanding)
-		allocations = append(allocations, a)
 	}
-	err = rows.Err()
-	rows.Close()
-	if err != nil {
-		return s, err
-	}
-	err = tx.QueryRow(ctx, `SELECT COALESCE(SUM(GREATEST(p.quantity_packed-a.checked_out,0)),0)::bigint FROM rental_packing_items p JOIN rental_allocations a ON a.id=p.allocation_id AND a.tenant_id=p.tenant_id WHERE p.tenant_id=$1 AND p.equipment_id=$2 AND p.status='active' AND a.status<>'released'`, tenant, equipment).Scan(&s.PreparedRemaining)
-	if err != nil {
-		return s, err
-	}
-	var ledgerTransit int64
-	casePrepared, caseErr := casePreparedStock(ctx, tx, tenant, equipment)
-	if caseErr != nil {
-		return s, caseErr
-	}
-	s.PreparedRemaining += casePrepared
-	if err := tx.QueryRow(ctx, `SELECT COALESCE(SUM(quantity_in_transit),0) FROM stock_transfer_lines WHERE tenant_id=$1 AND equipment_id=$2`, tenant, equipment).Scan(&ledgerTransit); err != nil {
-		return s, err
-	}
+	s.PreparedRemaining = f.prepared[equipment]
+	missing, ledgerTransit := row.missing, f.transit[equipment]
 	s.ReconciliationRequired = missing || ledgerTransit != s.QuantityInTransit || s.QuantityInTransit < 0 || (s.Condition != "operational" && s.Condition != "good" && s.Condition != "fair" && s.Condition != "damaged" && s.Condition != "decommissioned") || s.QuantityTotal < 0 || s.QuantityAvailable < 0 || s.QuantityBlocked < 0 || s.QuantityOutstanding < 0 || s.QuantityTotal != s.QuantityAvailable+s.QuantityBlocked+s.QuantityOutstanding+s.QuantityInTransit
 	if s.Status != "in_maintenance" && s.Status != "retired" && s.Status != stockStatus(s.QuantityTotal, s.QuantityAvailable, s.QuantityBlocked, s.QuantityOutstanding, s.QuantityInTransit) {
 		s.ReconciliationRequired = true
@@ -89,26 +65,21 @@ func stockSnapshot(ctx context.Context, tx pgx.Tx, tenant, equipment uuid.UUID, 
 	if (s.Condition == "damaged" || s.Condition == "decommissioned") && s.QuantityAvailable > 0 {
 		s.ReconciliationRequired = true
 	}
-	if err := loadLocationBalances(ctx, tx, tenant, &s); err != nil {
-		return s, err
+	s.Locations = append([]rental.LocationStock{}, f.locations[equipment]...)
+	s.UnassignedAvailable, s.UnassignedBlocked = s.QuantityAvailable, s.QuantityBlocked
+	for _, b := range s.Locations {
+		s.UnassignedAvailable -= b.QuantityAvailable
+		s.UnassignedBlocked -= b.QuantityBlocked
 	}
 	if s.UnassignedAvailable < 0 || s.UnassignedBlocked < 0 {
 		s.ReconciliationRequired = true
 	}
-	held, err := loadHeldStock(ctx, tx, tenant, equipment, s.QuantityTotal, s.QuantityBlocked)
-	if err != nil {
-		return s, err
-	}
-	held.apply(&s)
+	f.held(equipment).apply(&s)
 	capacity := s.QuantityTotal - s.QuantityBlocked - s.QuantityInTransit - s.QuantityHeld
 	if !stockServiceable(s) || capacity < 0 {
 		capacity = 0
 	}
-	consumable, err := isConsumable(ctx, tx, tenant, equipment)
-	if err != nil {
-		return s, err
-	}
-	peak := stockCommittedPeak(allocations, now, consumable)
+	peak := stockCommittedPeak(f.allocations[equipment], now, row.consumable)
 	if peak > capacity {
 		s.Conflicts = append(s.Conflicts, rental.StockConflict{Code: "COMMITTED_STOCK_SHORTAGE", Message: "Bestätigte Materialzusagen überschreiten den einsatzfähigen Bestand; Zusagen prüfen.", Required: peak, Available: capacity})
 	}

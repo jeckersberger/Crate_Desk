@@ -39,6 +39,13 @@ type AvailabilityTurnaround struct {
 	ReturnedAt    time.Time `json:"returned_at"`
 	AvailableFrom time.Time `json:"available_from"`
 }
+
+// EquipmentWindow asks for one device over one period.
+type EquipmentWindow struct {
+	EquipmentID uuid.UUID
+	From, To    time.Time
+}
+
 type EquipmentAvailability struct {
 	EquipmentID            uuid.UUID                `json:"equipment_id"`
 	EquipmentName          string                   `json:"equipment_name"`

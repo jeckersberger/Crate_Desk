@@ -3,6 +3,11 @@ package pagination
 import (
 	"net/http"
 	"strconv"
+	"strings"
+
+	"github.com/google/uuid"
+
+	"github.com/jeckersberger/EquipFlow/pkg/common/errors"
 )
 
 const (
@@ -62,6 +67,28 @@ func (p Params) NewMeta(total int64) Meta {
 		PerPage: p.PerPage,
 		Total:   total,
 	}
+}
+
+// ParseIDs reads "ids", a comma separated selection of records, e.g. to show the
+// names behind a list of references with one request. Without the parameter the
+// result is nil; more than one page or an invalid id is a bad request.
+func ParseIDs(r *http.Request) ([]uuid.UUID, error) {
+	if !r.URL.Query().Has("ids") {
+		return nil, nil
+	}
+	parts := strings.Split(r.URL.Query().Get("ids"), ",")
+	if len(parts) > maxPerPage {
+		return nil, errors.ErrBadRequest
+	}
+	ids := make([]uuid.UUID, 0, len(parts))
+	for _, part := range parts {
+		id, err := uuid.Parse(part)
+		if err != nil {
+			return nil, errors.ErrBadRequest
+		}
+		ids = append(ids, id)
+	}
+	return ids, nil
 }
 
 func parseIntParam(r *http.Request, key string, fallback int) int {

@@ -42,11 +42,11 @@ const keepPage = [
 ]
 
 /** Lädt alle Seiten; der Dienst liefert höchstens 100 Einträge je Anfrage und lässt total=0 weg. */
-export async function wireList<T extends { id: string }>(url: string, what: string, parse: (raw: unknown) => T): Promise<T[]> {
+export async function wireList<T extends { id: string }>(url: string, what: string, parse: (raw: unknown) => T, filter: Record<string, string> = {}): Promise<T[]> {
   const session = captureAuthSession()
   const items = new Map<string, T>()
   for (let page = 1; ; page++) {
-    const { data } = await api.get<unknown>(url, { params: { page, per_page: 100 }, authSession: session, transformResponse: keepPage })
+    const { data } = await api.get<unknown>(url, { params: { ...filter, page, per_page: 100 }, authSession: session, transformResponse: keepPage })
     assertAuthSession(session)
     if (!object(data) || !Array.isArray(data.rows) || !object(data.meta)) throw invalid(what)
     const total = data.meta.total ?? 0

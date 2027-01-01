@@ -109,7 +109,7 @@ test('repair releases explicit quantity while total and outstanding stay fixed',
 test('lost response reload retries identical command and displays fresh snapshot rather than receipt', async ({ page }) => {
   const { panel, writes } = await fixture(page, 'lost'); await correction(page)
   await page.getByRole('button', { name: 'Geprüften Bestand bestätigen' }).click()
-  await expect(page.getByRole('button', { name: 'Bestandsänderung erneut senden' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Bestandsänderung erneut senden' })).toBeEnabled()
   await page.reload()
   await page.getByRole('button', { name: 'Bestandsänderung erneut senden' }).click()
   await expect(panel.getByRole('status')).toBeVisible()
@@ -118,7 +118,7 @@ test('lost response reload retries identical command and displays fresh snapshot
 })
 test('malformed acknowledgement keeps command frozen and blocks changes', async ({ page }) => {
   await fixture(page, 'bad-ack'); await correction(page); await page.getByRole('button', { name: 'Geprüften Bestand bestätigen' }).click()
-  await expect(page.getByRole('button', { name: 'Bestandsänderung erneut senden' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Bestandsänderung erneut senden' })).toBeEnabled()
   await expect(page.getByLabel('Gezählt verfügbar')).toBeDisabled()
   expect(await page.evaluate(key => !!localStorage.getItem(key), queueKey)).toBe(true)
 })

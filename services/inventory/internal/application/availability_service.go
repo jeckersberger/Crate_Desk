@@ -68,22 +68,25 @@ func (s *AvailabilityService) CheckBatch(ctx context.Context, tenant uuid.UUID, 
 		return nil, apperrors.Wrap(apperrors.ErrBadRequest, "Bitte 1 bis 100 Geräte angeben.")
 	}
 	seen := map[uuid.UUID]bool{}
+	windows := make([]domain.EquipmentWindow, 0, len(req.Items))
 	for _, item := range req.Items {
-		if _, _, err := validateAvailabilityRequest(item); err != nil {
+		from, to, err := validateAvailabilityRequest(item)
+		if err != nil {
 			return nil, err
 		}
 		if seen[item.EquipmentID] {
 			return nil, apperrors.Wrap(apperrors.ErrBadRequest, "Jedes Gerät darf nur einmal angegeben werden.")
 		}
 		seen[item.EquipmentID] = true
+		windows = append(windows, domain.EquipmentWindow{EquipmentID: item.EquipmentID, From: from, To: to})
 	}
-	results := []AvailabilityResult{}
-	for _, item := range req.Items {
-		result, err := s.CheckSingle(ctx, tenant, item)
-		if err != nil {
-			return nil, err
-		}
-		results = append(results, *result)
+	details, err := s.availabilityRepo.GetEquipmentAvailabilities(ctx, tenant, windows)
+	if err != nil {
+		return nil, err
+	}
+	results := make([]AvailabilityResult, 0, len(details))
+	for i, detail := range details {
+		results = append(results, AvailabilityResult{EquipmentAvailability: *detail, Requested: req.Items[i].Quantity, Feasible: detail.Available >= int64(req.Items[i].Quantity)})
 	}
 	return results, nil
 }

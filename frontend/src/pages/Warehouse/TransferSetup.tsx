@@ -1,6 +1,7 @@
 import { EquipmentChoiceHint } from '../../components/EquipmentChoiceHint'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useDebounced } from '../../hooks/useDebounced'
 import { projectRental, rentalError } from '../../services/projectRental'
 import { bucket, locationStock, type StockLocation } from '../../services/locationStock'
 import { useAuthStore } from '../../stores/authStore'
@@ -8,7 +9,8 @@ import type { TransferPlanLine } from '../../types/stockTransfers'
 export function TransferSetup({ catalog, disabled, create }: { catalog: StockLocation[]; disabled: boolean; create: (notes: string, items: TransferPlanLine[]) => Promise<boolean> }) {
   const session = useAuthStore(s => s.sessionId), [search, setSearch] = useState(''), [equipment, setEquipment] = useState(''), [from, setFrom] = useState(''), [to, setTo] = useState(''), [kind, setKind] = useState<'available' | 'blocked'>('available'), [quantity, setQuantity] = useState(''), [notes, setNotes] = useState('')
   const [items, setItems] = useState<(TransferPlanLine & { name: string })[]>([])
-  const choices = useQuery({ queryKey: ['transfer-equipment', session, search], queryFn: () => projectRental.choices(search), retry: false })
+  const term = useDebounced(search)
+  const choices = useQuery({ queryKey: ['transfer-equipment', session, term], queryFn: () => projectRental.choices(term), retry: false })
   const stock = useQuery({ queryKey: ['transfer-setup-stock', session, equipment], queryFn: () => locationStock.snapshot(equipment), enabled: !!equipment, retry: false })
   const maximum = stock.data && from ? bucket(stock.data, from, kind) - items.filter(i => i.equipment_id === equipment && i.from_location_id === from && i.stock_class === kind).reduce((n, i) => n + i.quantity, 0) : 0
   const valid = /^\d+$/.test(quantity) && Number(quantity) > 0 && Number(quantity) <= maximum && from && to && from !== to && catalog.some(l => l.id === to && l.is_active) && !stock.data?.reconciliation_required

@@ -6,7 +6,7 @@ import { useTourNames } from './useTransport'
 
 /** Touren als Karten für die Bedienung mit dem Handy. */
 export function TourCards({ tours }: { tours: Tour[] }) {
-  const names = useTourNames()
+  const names = useTourNames(tours)
   return (
     <ul className="tour-cards" aria-label="Meine Touren">
       {tours.map(tour => (

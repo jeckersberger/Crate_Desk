@@ -137,7 +137,7 @@ test('sendet eine unbestätigte Umlagerung unverändert erneut', async ({ page }
   const { writes } = await serveWarehouse(page, { handler: moving('lost') })
   await page.goto('/warehouse')
   const dialog = await move(page)
-  await expect(dialog.getByRole('button', { name: 'Umlagerung erneut senden' })).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Umlagerung erneut senden' })).toBeEnabled()
   await page.reload()
   await page.getByRole('button', { name: 'LED Scheinwerfer umlagern' }).click()
   await page.getByRole('button', { name: 'Umlagerung erneut senden' }).click()

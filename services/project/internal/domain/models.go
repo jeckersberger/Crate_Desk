@@ -334,4 +334,6 @@ type ProjectFilter struct {
 	EndBefore  *time.Time `json:"end_before,omitempty"`
 	// View narrows and sorts the list by what is to be done; empty keeps the old order.
 	View ProjectView `json:"view,omitempty"`
+	// IDs selects exactly these projects.
+	IDs []uuid.UUID `json:"ids,omitempty"`
 }

@@ -14,6 +14,7 @@ import { caseDraftFields, type CaseDraft } from '../../services/flightcaseDrafts
 import { verifyCaseSnapshot, type CaseReport } from '../../types/flightcases'
 import { FlightcaseEditor } from './FlightcaseEditor'
 import { FlightcaseReport } from './FlightcaseReport'
+import { useDebounced } from '../../hooks/useDebounced'
 import { ConfirmationDialog } from '../../components/Modal/Modal'
 import './StockCount.scss'
 import './Flightcases.scss'
@@ -31,7 +32,8 @@ function Content() {
   const [cached, setCached] = useState<SavedCase | null>(null), [copies, setCopies] = useState<SavedCase[]>([]), [accepted, setAccepted] = useState<CaseAccepted | null>(null), [report, setReport] = useState<CaseReport | null>(null)
   const locked = useRef(false)
   const [fencedAt, setFencedAt] = useState(''), [confirmation, setConfirmation] = useState<'resolve' | 'archive' | null>(null)
-  const list = useQuery({ queryKey: ['flightcases', scope, search, page, active], queryFn: () => flightcases.list(scope, search, page, active), networkMode: 'always', retry: false, gcTime: 0 })
+  const term = useDebounced(search)
+  const list = useQuery({ queryKey: ['flightcases', scope, term, page, active], queryFn: () => flightcases.list(scope, term, page, active), networkMode: 'always', retry: false, gcTime: 0 })
   const detail = useQuery({ queryKey: ['flightcase', scope, id], queryFn: () => flightcases.snapshot(scope, id), enabled: !!id, networkMode: 'always', retry: false, gcTime: 0 })
   const history = useQuery({ queryKey: ['flightcase-history', scope, id, historyPage], queryFn: () => flightcases.history(scope, id, historyPage), enabled: !!id, networkMode: 'always', retry: false, gcTime: 0 })
   useEffect(() => { let alive = true; void (async () => { const copy = id ? savedCase(scope, id) : null; if (copy) await verifyCaseSnapshot(copy.snapshot); const local = flightcases.local(scope); const proofs = await Promise.allSettled(local.map(c => verifyCaseSnapshot(c.snapshot))); const receipt = await flightcaseCommands.accepted(scope); const resolution = await flightcaseCommands.resolution(scope); assertFlightcaseOwner(scope); if (alive) { setCached(copy); setCopies(local.filter((_, i) => proofs[i].status === 'fulfilled'));  setAccepted(receipt); setFencedAt(resolution?.outcome === 'cancelled' ? resolution.resolved_at : '') } })().catch(e => { if (alive) setError(errorText(e)) }); return () => { alive = false } }, [scope, id, version, detail.data])

@@ -11,7 +11,7 @@ import { MAILBOX_TYPE_LABELS, type Mailbox, type MailboxType, type MailListFilte
 import { MailDetail } from './MailDetail'
 import { MAILS_PER_PAGE, MailList } from './MailList'
 import { MailNav } from './MailNav'
-import { useDebounced } from './useDebounced'
+import { useDebounced } from '../../hooks/useDebounced'
 
 type State = 'all' | 'unread' | 'archived'
 const TYPES = Object.keys(MAILBOX_TYPE_LABELS) as MailboxType[]

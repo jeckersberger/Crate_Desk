@@ -31,8 +31,8 @@ api.interceptors.response.use(response => {
 // Equipment API endpoints
 export const equipmentApi = {
   /** search umfasst Name, Beschreibung, SKU, Barcode und Seriennummer. */
-  list: (params: { limit?: number; offset?: number; search?: string; status?: string; category_id?: string; location_id?: string; type_id?: string; held?: boolean } = {}) =>
-    api.get('/api/v1/equipment', { params: { ...params, search: params.search?.trim() || undefined, search_sku: params.search?.trim() ? true : undefined, limit: undefined, offset: undefined, ...equipmentPageRequest(params.limit, params.offset) }, transformResponse: equipmentPageTransform }).then(res => parseEquipmentPage(res.data)),
+  list: (params: { limit?: number; offset?: number; search?: string; status?: string; category_id?: string; location_id?: string; type_id?: string; held?: boolean; ids?: string[] } = {}) =>
+    api.get('/api/v1/equipment', { params: { ...params, ids: params.ids?.join(','), search: params.search?.trim() || undefined, search_sku: params.search?.trim() ? true : undefined, limit: undefined, offset: undefined, ...equipmentPageRequest(params.limit, params.offset) }, transformResponse: equipmentPageTransform }).then(res => parseEquipmentPage(res.data)),
 
   getById: (id: string) =>
     api.get(`/api/v1/equipment/${id}`).then(res => parseEquipment(res.data)),

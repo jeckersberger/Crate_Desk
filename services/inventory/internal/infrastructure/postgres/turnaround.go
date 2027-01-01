@@ -51,43 +51,30 @@ func recordTurnaround(ctx context.Context, tx pgx.Tx, tenant, operation uuid.UUI
 // already missing from capacity while they are blocked, so they only count once a
 // repair released them before their turnaround time was over.
 func loadTurnaroundPlan(ctx context.Context, tx pgx.Tx, tenant, equipment uuid.UUID, now time.Time) (turnaroundPlan, error) {
-	plan := turnaroundPlan{active: []domain.AvailabilityTurnaround{}}
-	buffer, err := equipmentBuffer(ctx, tx, tenant, equipment)
+	facts, err := loadPlanFacts(ctx, tx, tenant, []uuid.UUID{equipment}, now, false)
 	if err != nil {
-		return plan, err
+		return turnaroundPlan{active: []domain.AvailabilityTurnaround{}}, err
 	}
-	plan.buffer = buffer
-	if plan.consumable, err = isConsumable(ctx, tx, tenant, equipment); err != nil {
-		return plan, err
+	return facts.plan(equipment)
+}
+
+func (f *stockFacts) plan(equipment uuid.UUID) (turnaroundPlan, error) {
+	plan := turnaroundPlan{active: []domain.AvailabilityTurnaround{}}
+	row, found := f.rows[equipment]
+	if !found {
+		return plan, pgx.ErrNoRows
 	}
+	plan.buffer, plan.consumable = row.buffer, row.consumable
 	if plan.consumable {
 		plan.buffer = 0
 	}
-	var total, blocked, transit int64
-	var loan loanColumns
-	if err = tx.QueryRow(ctx, `SELECT COALESCE(quantity_total,0),quantity_blocked,quantity_in_transit,loan_id,loan_partner,loan_from,loan_until,loan_barcode,loan_rfid,loan_serial FROM equipment WHERE tenant_id=$1 AND id=$2`, tenant, equipment).
-		Scan(&total, &blocked, &transit, &loan.id, &loan.partner, &loan.from, &loan.until, &loan.barcode, &loan.rfid, &loan.serial); err != nil {
-		return plan, err
+	if plan.loan = row.loan.value(); plan.loan != nil {
+		plan.loanStock = row.total - row.blocked - row.transit - f.held(equipment).quantity
 	}
-	if plan.loan = loan.value(); plan.loan != nil {
-		held, err := loadHeldStock(ctx, tx, tenant, equipment, total, blocked)
-		if err != nil {
-			return plan, err
-		}
-		plan.loanStock = total - blocked - transit - held.quantity
-	}
-	rows, err := tx.Query(ctx, `SELECT quantity,damaged,returned_at,available_from FROM rental_turnarounds WHERE tenant_id=$1 AND equipment_id=$2 AND available_from>$3 ORDER BY available_from,operation_id,allocation_id`, tenant, equipment, now)
-	if err != nil {
-		return plan, err
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var item domain.AvailabilityTurnaround
-		var damaged bool
-		if err = rows.Scan(&item.Quantity, &damaged, &item.ReturnedAt, &item.AvailableFrom); err != nil {
-			return plan, err
-		}
-		if damaged {
+	blocked := row.blocked
+	for _, returned := range f.turnarounds[equipment] {
+		item := returned.AvailabilityTurnaround
+		if returned.damaged {
 			held := min(blocked, item.Quantity)
 			blocked -= held
 			item.Quantity -= held
@@ -96,7 +83,7 @@ func loadTurnaroundPlan(ctx context.Context, tx pgx.Tx, tenant, equipment uuid.U
 			plan.active = append(plan.active, item)
 		}
 	}
-	return plan, rows.Err()
+	return plan, nil
 }
 
 // commitments combines planned bookings and actual returns into one time line.

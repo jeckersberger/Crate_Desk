@@ -12,11 +12,11 @@ func caseAllocationClaims(ctx context.Context, tx pgx.Tx, tenant, allocation uui
 	return
 }
 func casePreparedStock(ctx context.Context, tx pgx.Tx, tenant, equipment uuid.UUID) (q int64, err error) {
-	err = tx.QueryRow(ctx, `SELECT COALESCE(SUM(prepared),0) FROM case_dispatch_lines WHERE tenant_id=$1 AND equipment_id=$2`, tenant, equipment).Scan(&q)
+	err = tx.QueryRow(ctx, `SELECT COALESCE(SUM(prepared),0) FROM case_dispatch_lines WHERE tenant_id=$1 AND equipment_id=$2 AND prepared>0`, tenant, equipment).Scan(&q)
 	return
 }
 func caseSourcePrepared(ctx context.Context, tx pgx.Tx, tenant, equipment uuid.UUID, source *uuid.UUID) (q int64, err error) {
-	err = tx.QueryRow(ctx, `SELECT COALESCE(SUM(prepared),0) FROM case_dispatch_lines WHERE tenant_id=$1 AND equipment_id=$2 AND from_location_id IS NOT DISTINCT FROM $3::uuid`, tenant, equipment, source).Scan(&q)
+	err = tx.QueryRow(ctx, `SELECT COALESCE(SUM(prepared),0) FROM case_dispatch_lines WHERE tenant_id=$1 AND equipment_id=$2 AND prepared>0 AND from_location_id IS NOT DISTINCT FROM $3::uuid`, tenant, equipment, source).Scan(&q)
 	return
 }
 func dispatchLocationBalance(s rental.StockSnapshot, id *uuid.UUID) int64 {

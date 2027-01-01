@@ -315,6 +315,14 @@ func (r *ShopRepo) Free(ctx context.Context, tenant uuid.UUID, demands []domain.
 	if err = tx.QueryRow(ctx, `SELECT transaction_timestamp()`).Scan(&now); err != nil {
 		return nil, err
 	}
+	ids := []uuid.UUID{}
+	for _, demand := range demands {
+		ids = append(ids, demand.Items...)
+	}
+	facts, err := loadStockFacts(ctx, tx, tenant, ids, now, false)
+	if err != nil {
+		return nil, err
+	}
 	for _, demand := range demands {
 		var found int64
 		for _, id := range demand.Items {
@@ -322,7 +330,7 @@ func (r *ShopRepo) Free(ctx context.Context, tenant uuid.UUID, demands []domain.
 				break
 			}
 			if _, known := free[id]; !known {
-				detail, err := equipmentAvailability(ctx, tx, tenant, id, from, to, now)
+				detail, err := facts.availability(id, from, to, now)
 				if err != nil {
 					return nil, err
 				}

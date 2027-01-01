@@ -59,7 +59,8 @@ type PacklistRepository interface {
 type ReservationRepository interface {
 	Create(ctx context.Context, reservation *Reservation) error
 	GetByID(ctx context.Context, id, tenantID uuid.UUID) (*Reservation, error)
-	List(ctx context.Context, tenantID uuid.UUID) ([]*Reservation, error)
+	// List is limited to one project or one device when given.
+	List(ctx context.Context, tenantID uuid.UUID, project, equipment *uuid.UUID) ([]*Reservation, error)
 	ListByEquipmentAndDateRange(ctx context.Context, equipmentID uuid.UUID, start, end time.Time) ([]*Reservation, error)
 	UpdateStatus(ctx context.Context, id, tenantID uuid.UUID, status string) error
 }

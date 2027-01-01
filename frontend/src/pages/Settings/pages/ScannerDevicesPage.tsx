@@ -7,6 +7,7 @@ import { publishedApp, scannerDevices, type PublishedApp, type ScannerDevice } f
 import { usePermissions } from '../../../services/roles'
 import { toast } from '../../../utils/toasts'
 import { Loaded } from '../../Invoices/financeViews'
+import { ScannerSetupGuide } from './ScannerSetupGuide'
 import '../Settings.scss'
 
 /** Angemeldete Geräte melden sich laufend; danach gilt ein Gerät als nicht erreichbar. */
@@ -19,7 +20,7 @@ function AppVersion({ device }: { device: ScannerDevice }) {
   return (
     <>
       {device.appVersion || 'unbekannt'}
-      {!device.appVersion && <small>vor 2.4.0, dort einmal von Hand aktualisieren</small>}
+      {!device.appVersion && <small>sehr alte App, dort einmal von Hand aktualisieren</small>}
       {device.updatePending && <small role="status">Update angestoßen, wartet auf das Gerät…</small>}
     </>
   )
@@ -86,6 +87,8 @@ export default function ScannerDevicesPage() {
         <button type="button" className="btn btn--primary" onClick={() => setPairing(true)}><QrCode size={16} /> QR-Code zur Anmeldung</button>
       </div>
       <p className="module-hint">Der Code meldet den Scanner mit deinem Benutzerkonto an.</p>
+
+      {!devices.isLoading && <ScannerSetupGuide open={devices.data?.length === 0} onPair={() => setPairing(true)} />}
 
       {admin && devices.data && devices.data.length > 0 && <AppUpdateCard devices={devices.data} />}
 

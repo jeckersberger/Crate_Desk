@@ -41,9 +41,17 @@ func (r *AvailabilityRepo) ListShortages(ctx context.Context, tenant uuid.UUID, 
 	for id := range open {
 		candidates[id] = true
 	}
-	result := []domain.EquipmentShortage{}
+	ids := make([]uuid.UUID, 0, len(candidates))
 	for id := range candidates {
-		detail, err := equipmentAvailability(ctx, tx, tenant, id, from, to, now)
+		ids = append(ids, id)
+	}
+	facts, err := loadStockFacts(ctx, tx, tenant, ids, now, false)
+	if err != nil {
+		return nil, err
+	}
+	result := []domain.EquipmentShortage{}
+	for _, id := range ids {
+		detail, err := facts.availability(id, from, to, now)
 		if err != nil {
 			return nil, err
 		}

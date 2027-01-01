@@ -33,22 +33,23 @@ async function fixture(page: Page, items: ReturnType<typeof equipment>[]) {
     if (url.pathname === '/api/v1/categories') return reply([])
     if (url.pathname === '/api/v1/equipment') {
       const pageNumber = Number(url.searchParams.get('page'))
-      const perPage = Number(url.searchParams.get('per_page'))
+      const perPage = Number(url.searchParams.get('per_page')), ids = url.searchParams.get('ids')?.split(','), search = url.searchParams.get('search')
       requestedPages.push(pageNumber)
-      return reply(items.slice((pageNumber - 1) * perPage, pageNumber * perPage), { page: pageNumber, per_page: perPage, total: items.length })
+      const matches = items.filter(item => (!ids || ids.includes(item.id)) && (!search || item.name.includes(search)))
+      return reply(matches.slice((pageNumber - 1) * perPage, pageNumber * perPage), { page: pageNumber, per_page: perPage, total: matches.length })
     }
     return reply([])
   })
   return requestedPages
 }
 
-test('loads later pages and prints the persisted barcode as QR and real Code 128', async ({ page }) => {
+test('selects a linked device beyond the first page and prints the persisted barcode as QR and real Code 128', async ({ page }) => {
   const items = Array.from({ length: 101 }, (_, index) => equipment(index + 1))
   const pages = await fixture(page, items)
   await page.goto(`/equipment/labels?ids=${itemId(101)}`)
-  await expect(page.getByText('1 von 101 ausgewählt')).toBeVisible()
-  expect(pages).toContain(1)
-  expect(pages).toContain(2)
+  await expect(page.getByText('1 ausgewählt', { exact: true })).toBeVisible()
+  await expect(page.getByText('100 von 101 angezeigt – weitere über die Suche')).toBeVisible()
+  expect(pages).toEqual([1, 1])
   await page.locator('.formatOption').filter({ hasText: 'Groß' }).click()
   await expect(page.getByRole('img', { name: 'QR-Code EQP-2026-00101' }).first()).toBeVisible()
   await expect(page.getByRole('img', { name: 'Code 128 EQP-2026-00101' }).first()).toBeVisible()
@@ -58,6 +59,32 @@ test('loads later pages and prints the persisted barcode as QR and real Code 128
   await page.getByRole('button', { name: 'Als PDF herunterladen' }).first().click()
   const download = await downloadPromise
   expect(download.suggestedFilename()).toMatch(/^CrateDesk-Labels-\d{4}-\d{2}-\d{2}\.pdf$/)
+})
+
+test('selecting all reaches every match, a search narrows it and keeps the selection', async ({ page }) => {
+  await fixture(page, Array.from({ length: 130 }, (_, index) => equipment(index + 1)))
+  await page.goto('/equipment/labels')
+  const all = page.getByRole('checkbox', { name: /^Alle auswählen/ })
+  await page.getByLabel('Geräte suchen').fill('Testgerät 12')
+  await expect(page.getByText('Alle auswählen (11)')).toBeVisible()
+  await all.check()
+  await expect(page.getByText('11 ausgewählt', { exact: true })).toBeVisible()
+  await page.getByLabel('Geräte suchen').fill('')
+  await expect(page.getByText('Alle auswählen (130)')).toBeVisible()
+  await expect(all).not.toBeChecked()
+  await all.click()
+  await expect(page.getByText('130 ausgewählt', { exact: true })).toBeVisible()
+  await expect(all).toBeChecked()
+  await all.click()
+  await expect(page.getByText(/^\d+ ausgewählt$/)).toHaveCount(0)
+})
+
+test('more matches than one print run can take ask for a narrower search', async ({ page }) => {
+  const pages = await fixture(page, Array.from({ length: 1001 }, (_, index) => equipment(index + 1)))
+  await page.goto('/equipment/labels')
+  await expect(page.getByText('Höchstens 1000 auf einmal. Bitte die Suche eingrenzen.')).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: /^Alle auswählen/ })).toBeDisabled()
+  expect(pages).toEqual([1])
 })
 
 test('missing persisted barcode blocks both print paths instead of using SKU or ID', async ({ page }) => {

@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 
+// Ohne HTTPS gibt der Browser künstlichen Testseiten keinen Zugriff auf die Programmdateien; die App selbst prüft http-address.spec.
+test.skip(!!process.env.E2E_HTTP, 'braucht eine sichere Adresse')
+
 const tenant = '0c6a593d-f172-4d54-88be-a2608cfdf64c'
 const actor = '4e0db0a2-7fe1-4369-b216-8080161ae10d'
 const id = '87fb1cc5-22c6-4361-adde-5ed6cf8b7f75'

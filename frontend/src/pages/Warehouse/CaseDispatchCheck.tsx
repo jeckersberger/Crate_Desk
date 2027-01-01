@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { useRef, useState } from 'react'
 import { useDeviceChoice } from '../../components/DeviceChoice/DeviceChoice'
+import { useScanFocus } from '../../hooks/useScanFocus'
 import { hasCode, resolveCode } from '../../services/scanResolve'
 import { record } from '../../types/equipmentStock'
 import { caseCanonical, parseCaseObservation } from '../../types/flightcases'
@@ -22,6 +23,7 @@ export function CaseDispatchCheck({ scope, dispatch, disabled, run }: { scope: D
   const { draft, change, saving, error, restart, guard } = useDispatchDraft(scope, `draft:check:${dispatch.id}`, initial, parse)
   const [code, setCode] = useState(''), [kind, setKind] = useState<'barcode' | 'rfid'>('barcode'), [scanError, setScanError] = useState(''), [busy, setBusy] = useState(false), input = useRef<HTMLInputElement>(null)
   const { choose, dialog } = useDeviceChoice()
+  const refocus = useScanFocus(input, busy)
   const inCase = (id: string) => draft.before.snapshot.items.some(item => item.equipment_id === id)
   const stale = draft.before.revision !== dispatch.revision || caseCanonical(draft.before.snapshot) !== caseCanonical(dispatch.snapshot)
   async function identify() {
@@ -40,8 +42,8 @@ export function CaseDispatchCheck({ scope, dispatch, disabled, run }: { scope: D
           if (matches.length === 1) observation = { kind, value, equipment_id: matches[0].equipment_id, ...(kind === 'rfid' ? { rfid_revision: matches[0].rfid.rfid_revision } : {}) }
         }
       }
-      if (await change({ ...draft, observations: [...draft.observations, observation] })) { setCode(''); requestAnimationFrame(() => input.current?.focus()) }
-    } catch (e) { setScanError(rentalError(e)) } finally { setBusy(false) }
+      if (await change({ ...draft, observations: [...draft.observations, observation] })) setCode('')
+    } catch (e) { setScanError(rentalError(e)) } finally { setBusy(false); refocus() }
   }
   return <section className="countPanel"><h2>Inhalt für diese Ausgabe prüfen</h2><p>Gebundene Mengen mit dem tatsächlichen Inhalt abgleichen. Leer bleibt ungezählt; 0 bedeutet nicht vorhanden. Ein Scan identifiziert, er zählt keine Stücke.</p>
     {dialog}{(error || scanError) && <p role="alert">{error || scanError}</p>}{stale && <p role="alert"><button disabled={disabled} onClick={() => void restart()}>Mit aktuellem Stand neu beginnen</button> Die Ausgabe wurde geändert. Diesen Entwurf nicht auf einen neuen Stand übertragen; Prüfung bewusst neu beginnen.</p>}

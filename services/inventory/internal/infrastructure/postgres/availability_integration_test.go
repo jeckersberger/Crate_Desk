@@ -38,6 +38,36 @@ func (f *rentalFixture) availability(t *testing.T, from, to time.Time) *domain.E
 	}
 	return result
 }
+
+// Several devices are read together; none may pick up stock, bookings or holds
+// of another one, and every one keeps its own period and place.
+func TestAvailabilityOfSeveralDevicesKeepsThemApart(t *testing.T) {
+	f := rentalTest(t, 10)
+	ctx := context.Background()
+	booked := f.equipment
+	f.dated(t, 4, availabilityDay(3), availabilityDay(5))
+	idle := uuid.New()
+	if _, err := f.pool.Exec(ctx, `INSERT INTO equipment(id,tenant_id,name,status,condition,quantity_total,quantity_available,is_active) VALUES ($1,$2,'Idle','available','operational',7,7,true)`, idle, f.tenant); err != nil {
+		t.Fatal(err)
+	}
+	f.equipment = idle
+	f.dated(t, 2, availabilityDay(20), availabilityDay(21))
+	repo := NewAvailabilityRepo(f.pool)
+	windows := []domain.EquipmentWindow{{EquipmentID: idle, From: availabilityDay(3), To: availabilityDay(4)}, {EquipmentID: booked, From: availabilityDay(4), To: availabilityDay(8)}}
+	result, err := repo.GetEquipmentAvailabilities(ctx, f.tenant, windows)
+	if err != nil || len(result) != 2 {
+		t.Fatalf("%+v %v", result, err)
+	}
+	if a := result[0]; a.EquipmentID != idle || a.EquipmentName != "Idle" || a.Capacity != 7 || a.Available != 7 || len(a.Bookings) != 0 || !a.To.Equal(availabilityDay(4)) {
+		t.Fatalf("idle device: %+v", a)
+	}
+	if a := result[1]; a.EquipmentID != booked || a.Capacity != 10 || a.Available != 6 || len(a.Bookings) != 1 || !a.To.Equal(availabilityDay(8)) {
+		t.Fatalf("booked device: %+v", a)
+	}
+	if _, err = repo.GetEquipmentAvailabilities(ctx, f.tenant, append(windows, domain.EquipmentWindow{EquipmentID: uuid.New(), From: availabilityDay(3), To: availabilityDay(4)})); err == nil {
+		t.Fatal("unknown device accepted")
+	}
+}
 func TestAvailabilityPeakAdjacencyReleaseAndAdmissionScope(t *testing.T) {
 	f := rentalTest(t, 10)
 	f.dated(t, 8, availabilityDay(-10), availabilityDay(-8))

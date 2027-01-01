@@ -8,26 +8,6 @@ import (
 )
 
 // The caller owns the equipment row lock throughout every read and write.
-func loadLocationBalances(ctx context.Context, tx pgx.Tx, tenant uuid.UUID, s *rental.StockSnapshot) error {
-	rows, err := tx.Query(ctx, `SELECT location_id,quantity_available,quantity_blocked FROM equipment_location_stock WHERE tenant_id=$1 AND equipment_id=$2 AND (quantity_available>0 OR quantity_blocked>0) ORDER BY location_id`, tenant, s.EquipmentID)
-	if err != nil {
-		return err
-	}
-	defer rows.Close()
-	s.Locations = []rental.LocationStock{}
-	s.UnassignedAvailable, s.UnassignedBlocked = s.QuantityAvailable, s.QuantityBlocked
-	for rows.Next() {
-		var b rental.LocationStock
-		if err := rows.Scan(&b.LocationID, &b.QuantityAvailable, &b.QuantityBlocked); err != nil {
-			return err
-		}
-		s.Locations = append(s.Locations, b)
-		s.UnassignedAvailable -= b.QuantityAvailable
-		s.UnassignedBlocked -= b.QuantityBlocked
-	}
-	return rows.Err()
-}
-
 func locationQuantity(s rental.StockSnapshot, location *uuid.UUID, class string) int64 {
 	if location == nil {
 		if class == "blocked" {

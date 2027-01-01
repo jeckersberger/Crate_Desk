@@ -63,7 +63,7 @@ test('double booking is announced and rejected, another vehicle works', async ({
     tours: [tourRow(tourId, { vehicle_id: van, scheduled_at: iso('2026-10-01T08:00'), arrival_at: iso('2026-10-01T12:00') })],
   })
   await page.goto(`/transport/new-tour?project_id=${project}`)
-  await expect(page.getByLabel('Projekt')).toHaveValue(project)
+  await expect(page.getByRole('combobox', { name: 'Projekt' })).toHaveValue('Stadtfest')
   await expect(page.getByLabel('Fahrzeug').locator('option', { hasText: 'Altwagen' })).toHaveCount(0)
   await page.getByLabel('Abfahrt *').fill('2026-10-01T11:00')
   await page.getByLabel('Ankunft *').fill('2026-10-01T10:00')
@@ -186,7 +186,7 @@ test('project tab lists only its own tours and leads to planning', async ({ page
   await expect(page.getByText('Fremde Halle')).toHaveCount(0)
   expect(state.queries.some(query => query.includes(`project_id=${project}`))).toBe(true)
   await page.getByRole('link', { name: 'Tour planen' }).click()
-  await expect(page.getByLabel('Projekt')).toHaveValue(project)
+  await expect(page.getByRole('combobox', { name: 'Projekt' })).toHaveValue('Stadtfest')
 })
 
 test('server failure is an error with retry, never an empty list', async ({ page }) => {

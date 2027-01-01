@@ -406,6 +406,14 @@ func (r *RentalRepo) LateReturns(ctx context.Context, tenant, project uuid.UUID)
 	if err != nil {
 		return nil, err
 	}
+	ids := make([]uuid.UUID, 0, len(needs))
+	for _, n := range needs {
+		ids = append(ids, n.equipment)
+	}
+	facts, err := loadStockFacts(ctx, tx, tenant, ids, now, false)
+	if err != nil {
+		return nil, err
+	}
 	result := []rental.LateReturn{}
 	for _, n := range needs {
 		from := n.from
@@ -416,7 +424,7 @@ func (r *RentalRepo) LateReturns(ctx context.Context, tenant, project uuid.UUID)
 		if n.until != nil {
 			until = *n.until
 		}
-		detail, err := equipmentAvailability(ctx, tx, tenant, n.equipment, from, until, now)
+		detail, err := facts.availability(n.equipment, from, until, now)
 		if err != nil {
 			return nil, err
 		}

@@ -104,14 +104,14 @@ test('eine leere Packliste bleibt leer, wenn die Übernahme abgewählt ist; dana
 })
 test('lost packed response reload retries identical key and body', async ({ page }) => {
   const writes = await fixture(page, 'lost'); await pack(page)
-  await expect(page.getByRole('button', { name: 'Packänderung erneut senden' })).toBeVisible(); await open(page)
+  await expect(page.getByRole('button', { name: 'Packänderung erneut senden' })).toBeEnabled(); await open(page)
   await page.getByRole('button', { name: 'Packänderung erneut senden' }).click()
   await expect(page.getByRole('button', { name: 'Packänderung erneut senden' })).toHaveCount(0)
   expect(writes).toHaveLength(2); expect(writes[1]).toEqual(writes[0])
 })
 for (const mode of ['stale', 'foreign']) test(`${mode} ACK stays unconfirmed`, async ({ page }) => {
   await fixture(page, mode); await pack(page)
-  await expect(page.getByRole('button', { name: 'Packänderung erneut senden' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Packänderung erneut senden' })).toBeEnabled()
   await expect(page.getByRole('button', { name: 'Packmenge speichern' })).toBeDisabled()
 })
 test('stock conflict is visible and enables a corrected command', async ({ page }) => {
@@ -152,14 +152,14 @@ async function checkout(page: Page, location = locationA) {
 }
 test('physical lost response reload retains exact selected source and operation', async ({ page }) => {
   const writes = await fixture(page, 'lost-move'); await checkout(page)
-  await expect(page.getByRole('button', { name: 'Packänderung erneut senden' })).toBeVisible(); await open(page)
+  await expect(page.getByRole('button', { name: 'Packänderung erneut senden' })).toBeEnabled(); await open(page)
   await page.getByRole('button', { name: 'Packänderung erneut senden' }).click()
   await expect(page.getByRole('status')).toHaveText('Packänderung bestätigt.')
   expect(writes).toHaveLength(2); expect(writes[1]).toEqual(writes[0]); expect(writes[0].body.location_id).toBe(locationA)
 })
 for (const mode of ['wrong-location', 'legacy-ack']) test(`explicit source rejects ${mode} confirmation`, async ({ page }) => {
   await fixture(page, mode); await checkout(page)
-  await expect(page.getByRole('button', { name: 'Packänderung erneut senden' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Packänderung erneut senden' })).toBeEnabled()
   await expect(page.getByRole('status')).toHaveCount(0)
 })
 test('accepted movement with failed refresh cannot be booked twice', async ({ page }) => {
@@ -200,7 +200,7 @@ test('source bucket shortage prevents a request and physical selectors render on
 })
 test('new pending command cannot replay against another server', async ({ page }) => {
   const writes = await fixture(page, 'lost-move'); await checkout(page)
-  await expect(page.getByRole('button', { name: 'Packänderung erneut senden' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Packänderung erneut senden' })).toBeEnabled()
   await page.evaluate(({ project, tenant }) => {
     const key = `packing-write:${tenant}:4e0db0a2-7fe1-4369-b216-8080161ae10d:${project}`
     const value = JSON.parse(localStorage.getItem(key)!); value.body.server = 'https://different-server.invalid/'; localStorage.setItem(key, JSON.stringify(value))
@@ -208,5 +208,5 @@ test('new pending command cannot replay against another server', async ({ page }
   await open(page); await page.getByRole('button', { name: 'Packänderung erneut senden' }).click()
   await expect(page.getByText('Gespeicherte Packänderung gehört zu einem anderen Server oder Konto.', { exact: true })).toBeVisible()
   expect(writes).toHaveLength(1)
-  await expect(page.getByRole('button', { name: 'Packänderung erneut senden' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Packänderung erneut senden' })).toBeEnabled()
 })

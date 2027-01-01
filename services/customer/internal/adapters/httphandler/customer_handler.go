@@ -42,8 +42,14 @@ func (h *CustomerHandler) List(w http.ResponseWriter, r *http.Request) {
 	}
 
 	p := pagination.Parse(r)
+	ids, err := pagination.ParseIDs(r)
+	if err != nil {
+		errors.HandleError(w, err)
+		return
+	}
 
 	filter := domain.CustomerFilter{
+		IDs:      ids,
 		Page:     p.Page,
 		PerPage:  p.PerPage,
 		Archived: r.URL.Query().Get("archived") == "true",

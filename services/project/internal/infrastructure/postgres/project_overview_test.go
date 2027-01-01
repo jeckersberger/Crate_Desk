@@ -75,6 +75,17 @@ func TestProjectViewsSortByWhatIsToBeDone(t *testing.T) {
 			t.Fatalf("%s: %v (%d) %v", view, names, total, err)
 		}
 	}
+	all, _, err := repo.List(ctx, p.TenantID, domain.ProjectFilter{Page: 1, PerPage: 20})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wanted := []uuid.UUID{all[0].ID, all[3].ID, uuid.New()}
+	if items, total, err := repo.List(ctx, p.TenantID, domain.ProjectFilter{Page: 1, PerPage: 20, IDs: wanted}); err != nil || total != 2 || items[0].ID != all[0].ID || items[1].ID != all[3].ID {
+		t.Fatalf("ids: %v (%d) %v", items, total, err)
+	}
+	if items, _, err := repo.List(ctx, uuid.New(), domain.ProjectFilter{Page: 1, PerPage: 20, IDs: wanted}); err != nil || len(items) != 0 {
+		t.Fatalf("foreign tenant reads projects by id: %v %v", items, err)
+	}
 	if counts, err := repo.Counts(ctx, p.TenantID); err != nil || counts != (domain.ProjectCounts{Current: 4, Due: 2, Done: 2, All: 8}) {
 		t.Fatalf("counts: %+v %v", counts, err)
 	}

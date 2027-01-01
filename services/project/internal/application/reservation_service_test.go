@@ -35,7 +35,7 @@ func (m *mockReservationRepo) GetByID(ctx context.Context, id, tenantID uuid.UUI
 	}
 	return &domain.Reservation{ID: id}, nil
 }
-func (m *mockReservationRepo) List(ctx context.Context, tenantID uuid.UUID) ([]*domain.Reservation, error) {
+func (m *mockReservationRepo) List(ctx context.Context, tenantID uuid.UUID, _, _ *uuid.UUID) ([]*domain.Reservation, error) {
 	if m.listFn != nil {
 		return m.listFn(ctx, tenantID)
 	}

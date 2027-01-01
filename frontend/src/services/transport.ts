@@ -5,10 +5,9 @@ import { equipmentPageTransform } from './equipmentPagination'
 import { canManageStock } from './equipmentStock'
 import { decimalToInteger, object, parseEquipment, parseEquipmentPage } from './equipmentWire'
 import { parsePackItem, parsePacklist, unwrapPacking } from './packingTypes'
-import { readProjectPage } from './projectReads'
 import type { Equipment } from '../types/equipment'
 import type {
-  CostType, DeliveryInput, DeliveryProof, Driver, EquipmentChoice, PackingImport, PackingPlan, ProjectChoice, SettableVehicleStatus, Tour, TourCapacity, TourCost, TourEvent, TourFilter,
+  CostType, DeliveryInput, DeliveryProof, Driver, EquipmentChoice, PackingImport, PackingPlan, SettableVehicleStatus, Tour, TourCapacity, TourCost, TourEvent, TourFilter,
   TourInput, TourItem, TourItemInput, TourPage, TourPricing, TourStatus, TourSummary, TourType, Vehicle, VehicleInput, VehicleStatus, VehicleType,
 } from '../types/transport'
 
@@ -358,9 +357,6 @@ export const transportApi = {
       const c = row(value, 'Crew-Mitglied')
       return { id: c.id as string, name: `${text(c.first_name)} ${text(c.last_name)}`.trim(), role: text(c.role), is_active: c.is_active !== false, user_id: c.is_active !== false ? nullableText(c.user_id) : null }
     }).sort((a, b) => Number(b.role === 'driver') - Number(a.role === 'driver') || a.name.localeCompare(b.name, 'de')),
-
-  listProjects: async (signal?: AbortSignal): Promise<ProjectChoice[]> =>
-    (await readProjectPage(api, 1, 1000, { signal })).items.map(({ id, name, status }) => ({ id, name, status })),
 
   searchEquipment: async (search: string, signal?: AbortSignal): Promise<EquipmentChoice[]> => {
     const page = parseEquipmentPage((await api.get('/api/v1/equipment', {

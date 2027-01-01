@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useDebounced } from '../../hooks/useDebounced'
 import { locationCatalog } from '../../services/locationStock'
 import { rentalError } from '../../services/projectRental'
 import { useAuthStore } from '../../stores/authStore'
@@ -15,7 +16,8 @@ function SetupForm({ disabled, create }: Props) {
   const [name, setName] = useState(''), [selected, setSelected] = useState<string[]>([]), [unassigned, setUnassigned] = useState(false)
   const [subset, setSubset] = useState(false), [search, setSearch] = useState(''), [page, setPage] = useState(1), [equipment, setEquipment] = useState<Record<string, CountEquipmentChoice>>({}), [error, setError] = useState('')
   const catalog = useQuery({ queryKey: ['count-setup-locations', owner], queryFn: async () => { assertCountSelection(owner); const rows = await locationCatalog(); assertCountSelection(owner); return rows }, retry: false, gcTime: 0 })
-  const choices = useQuery({ queryKey: ['count-equipment-page', owner, subset ? search : '', subset ? page : 1], queryFn: ({ signal }) => countEquipmentPage(owner, subset ? search : '', subset ? page : 1, signal), retry: false, gcTime: 0 })
+  const term = useDebounced(search)
+  const choices = useQuery({ queryKey: ['count-equipment-page', owner, subset ? term : '', subset ? page : 1], queryFn: ({ signal }) => countEquipmentPage(owner, subset ? term : '', subset ? page : 1, signal), retry: false, gcTime: 0 })
   const ids = Object.keys(equipment), locations = selected.length + Number(unassigned), articles = subset ? ids.length : choices.data?.total
   const limit = articles === undefined ? '' : countScopeLimit(articles, locations)
   const ready = !disabled && !catalog.isLoading && !catalog.error && !!name.trim() && locations > 0 && articles !== undefined && articles > 0 && !limit && (subset || !choices.isFetching && !choices.error)

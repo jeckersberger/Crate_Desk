@@ -10,8 +10,8 @@ import type { ProjectStatus } from '../types/project'
 const base = '/api/v1/projects'
 /** Der Dienst entfernt damit die Kundenzuordnung; ein fehlendes Feld lässt sie unverändert. */
 export const NO_CUSTOMER = '00000000-0000-0000-0000-000000000000'
-// Ab dieser Anzahl ist das seitenweise Laden der Liste günstiger als Einzelabrufe.
-const maxSingleReads = 25
+// So viele Kennungen passen sicher in eine Adresse.
+const maxIdsPerRead = 50
 
 const parseCustomer = (value: unknown): CustomerRef => {
   const row = wireReader(value, 'Kunden')
@@ -33,13 +33,17 @@ export async function confirmProject(id: string, status: ProjectStatus): Promise
 async function lookup<T extends { id: string }>(url: string, what: string, ids: string[], parse: (raw: unknown) => T): Promise<Record<string, T>> {
   const wanted = [...new Set(ids.filter(uuid))]
   if (wanted.length === 0) return {}
-  const rows = wanted.length > maxSingleReads
-    ? (await wireList(url, what, parse)).filter(row => wanted.includes(row.id))
-    : (await Promise.all(wanted.map(id => wireRequest('get', `${url}/${id}`, parse).catch(error => {
-        if (axios.isAxiosError(error) && error.response?.status === 404) return null
-        throw error
-      })))).filter(row => row !== null)
-  return Object.fromEntries(rows.map(row => [row.id, row]))
+  if (wanted.length === 1) {
+    try {
+      return { [wanted[0]]: await wireRequest('get', `${url}/${wanted[0]}`, parse) }
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) return {}
+      throw error
+    }
+  }
+  const parts = Array.from({ length: Math.ceil(wanted.length / maxIdsPerRead) }, (_, part) => wanted.slice(part * maxIdsPerRead, (part + 1) * maxIdsPerRead))
+  const rows = (await Promise.all(parts.map(part => wireList(url, what, parse, { ids: part.join(',') })))).flat()
+  return Object.fromEntries(rows.filter(row => wanted.includes(row.id)).map(row => [row.id, row]))
 }
 export const loadCustomers = (ids: string[]) => lookup('/api/v1/customers', 'Kunden', ids, parseCustomer)
 export const loadProjectRefs = (ids: string[]) => lookup(base, 'Projekte', ids, parseProjectRef)

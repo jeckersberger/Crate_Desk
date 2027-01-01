@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { projectApi } from '../../services/api'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useProjectRefs } from '../../hooks/useProjectRefs'
 import { crewApi } from '../../services/crew'
 import { timeApi } from '../../services/timeTracking'
 import { toast } from '../../utils/toasts'
@@ -37,18 +37,8 @@ export function useNow(running: boolean): number {
   return now
 }
 
-async function loadProjectNames(ids: string[]): Promise<Record<string, string>> {
-  const names = Object.fromEntries((await projectApi.list(1, 100)).items.map((project: { id: string; name: string }) => [project.id, project.name]))
-  const missing = await Promise.allSettled(ids.filter(id => !(id in names)).map(id => projectApi.getById(id)))
-  for (const result of missing) if (result.status === 'fulfilled') names[result.value.id] = result.value.name
-  return names
-}
-
 /** Der Crew-Dienst kennt nur Projektkennungen; die Namen kommen aus dem Projektdienst. */
 export function useProjectNames(ids: (string | null)[]) {
-  const wanted = [...new Set(ids)].filter((id): id is string => !!id).sort()
-  const query = useQuery({
-    queryKey: ['project-names', wanted], queryFn: () => loadProjectNames(wanted), enabled: wanted.length > 0, placeholderData: keepPreviousData,
-  })
-  return (id: string | null) => id ? query.data?.[id] ?? (query.isFetching ? 'Projekt wird geladen…' : 'Projekt nicht verfügbar') : 'Ohne Projekt'
+  const query = useProjectRefs(ids)
+  return (id: string | null) => id ? query.data?.[id]?.name ?? (query.isFetching ? 'Projekt wird geladen…' : 'Projekt nicht verfügbar') : 'Ohne Projekt'
 }

@@ -13,12 +13,14 @@ import (
 
 // EquipmentFilter holds optional criteria for listing equipment.
 type EquipmentFilter struct {
-	CategoryID *uuid.UUID `json:"category_id,omitempty"`
-	TypeID     *uuid.UUID `json:"type_id,omitempty"`
-	Status     *string    `json:"status,omitempty"`
-	Condition  *string    `json:"condition,omitempty"`
-	Search     *string    `json:"search,omitempty"`
-	SearchSKU  bool       `json:"search_sku,omitempty"`
+	// IDs selects exactly these items.
+	IDs        []uuid.UUID `json:"ids,omitempty"`
+	CategoryID *uuid.UUID  `json:"category_id,omitempty"`
+	TypeID     *uuid.UUID  `json:"type_id,omitempty"`
+	Status     *string     `json:"status,omitempty"`
+	Condition  *string     `json:"condition,omitempty"`
+	Search     *string     `json:"search,omitempty"`
+	SearchSKU  bool        `json:"search_sku,omitempty"`
 	// Held selects items with (true) or without (false) an active rental hold.
 	Held *bool `json:"held,omitempty"`
 	// Loan selects only (true) or no (false) devices of partner companies.
@@ -91,6 +93,8 @@ type EquipmentHistoryRepository interface {
 // AvailabilityRepository defines queries for the equipment availability feature.
 type AvailabilityRepository interface {
 	GetEquipmentAvailability(ctx context.Context, tenantID uuid.UUID, equipmentID uuid.UUID, from time.Time, to time.Time) (*EquipmentAvailability, error)
+	// GetEquipmentAvailabilities answers several devices at once, in the given order.
+	GetEquipmentAvailabilities(ctx context.Context, tenantID uuid.UUID, windows []EquipmentWindow) ([]*EquipmentAvailability, error)
 	// GetTypeAvailability returns per-type availability summaries for a tenant
 	// within the given date range, optionally filtered by category.
 	GetTypeAvailability(ctx context.Context, tenantID uuid.UUID, filter AvailabilityFilter) ([]TypeAvailabilitySummary, error)

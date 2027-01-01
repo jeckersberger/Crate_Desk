@@ -10,7 +10,7 @@ import './TourPrint.scss'
 
 /** Knopf und Druckseite der Tour. Gedruckt wird erst, wenn alle Angaben geladen sind. */
 export function TourPrint({ tour }: { tour: Tour }) {
-  const names = useTourNames()
+  const names = useTourNames([tour])
   const items = useQuery({ queryKey: ['transport', 'items', tour.id], queryFn: () => transportApi.listItems(tour.id) })
   const proof = useProof(tour)
   const ready = !names.isLoading && !!items.data && (!tour.has_delivery_proof || !!proof.data)

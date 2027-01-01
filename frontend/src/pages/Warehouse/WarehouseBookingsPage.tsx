@@ -16,6 +16,7 @@ import { WarehouseBookingForm } from './WarehouseBookingForm'
 import { WarehouseBookingReceipt } from './WarehouseBookingReceipt'
 import { ConfirmationDialog } from '../../components/Modal/Modal'
 import { useDeviceChoice } from '../../components/DeviceChoice/DeviceChoice'
+import { useScanFocus } from '../../hooks/useScanFocus'
 import { hasCode, resolveCode } from '../../services/scanResolve'
 import './StockCount.scss'
 const networkFailure = (e: unknown) => axios.isAxiosError(e) && (!e.response || e.response.status >= 500)
@@ -31,6 +32,7 @@ function Content() {
   const [confirmResolve, setConfirmResolve] = useState(false)
   const [identifier, setIdentifier] = useState(''), [kind, setKind] = useState<'barcode' | 'rfid'>('barcode'), input = useRef<HTMLInputElement>(null), locked = useRef(false)
   const { choose, dialog } = useDeviceChoice()
+  const refocus = useScanFocus(input, busy)
   const writable = canMoveStock()
   const detail = useQuery({ queryKey: ['warehouse-booking-stock', scope, id], enabled: uuid(id), retry: false, networkMode: 'always', gcTime: 0, queryFn: async () => {
     const [raw, stock, locations] = await Promise.all([api.get(`/api/v1/equipment/${id}`, { authSession: scope }).then(r => unwrapStock(r.data)), warehouseBookings.snapshot(scope, id), locationCatalog()])
@@ -65,8 +67,8 @@ function Content() {
         if (matches.length !== 1) throw new Error('Offline ist diese Kennung nicht eindeutig bekannt. Gespeicherten Artikel manuell auswählen.')
         open(matches[0].equipment); local = true
       }
-      setIdentifier(''); input.current?.focus(); setNotice(`${local ? 'Artikel anhand der lokalen Arbeitskopie erkannt; aktuelle Kennungszuordnung nicht bestätigt.' : 'Artikel vom Server erkannt.'} Die Stückzahl separat eingeben; Scans zählen keine Mengen.`)
-    } catch (e) { setError(errorText(e)) } finally { locked.current = false; setBusy(false) }
+      setIdentifier(''); setNotice(`${local ? 'Artikel anhand der lokalen Arbeitskopie erkannt; aktuelle Kennungszuordnung nicht bestätigt.' : 'Artikel vom Server erkannt.'} Die Stückzahl separat eingeben; Scans zählen keine Mengen.`)
+    } catch (e) { setError(errorText(e)) } finally { locked.current = false; setBusy(false); refocus() }
   }
   async function run(work: () => Promise<WarehouseReceipt | null>) {
     if (locked.current) return; locked.current = true; setBusy(true); setError(''); setNotice('')

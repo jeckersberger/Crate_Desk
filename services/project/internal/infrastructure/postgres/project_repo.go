@@ -200,6 +200,11 @@ func (r *ProjectRepo) List(ctx context.Context, tenantID uuid.UUID, filter domai
 		args = append(args, *filter.CustomerID)
 		argIdx++
 	}
+	if filter.IDs != nil {
+		conditions = append(conditions, fmt.Sprintf("id = ANY($%d)", argIdx))
+		args = append(args, filter.IDs)
+		argIdx++
+	}
 	if filter.StartAfter != nil {
 		conditions = append(conditions, fmt.Sprintf("start_date >= $%d", argIdx))
 		args = append(args, *filter.StartAfter)

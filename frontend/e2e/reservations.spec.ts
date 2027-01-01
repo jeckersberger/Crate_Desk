@@ -118,7 +118,7 @@ test('pending demand, capacity rejection, explicit confirmation and cancellation
 test('lost reservation response survives reload with identical immutable command and key', async ({ page }) => {
   const writes = await fixture(page, { lost: true })
   await create(page)
-  await expect(page.getByRole('button', { name: 'Reservierungsänderung erneut senden' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Reservierungsänderung erneut senden' })).toBeEnabled()
   await expect(page.getByRole('button', { name: 'Reservierung vormerken', exact: true })).toBeDisabled()
   await page.reload()
   await page.locator('.tabBar button').filter({ hasText: 'Equipment' }).click()
@@ -131,7 +131,7 @@ test('lost reservation response survives reload with identical immutable command
 test('wrong revision retains pending write without success', async ({ page }) => {
   await fixture(page, { malformed: true })
   await create(page)
-  await expect(page.getByRole('button', { name: 'Reservierungsänderung erneut senden' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Reservierungsänderung erneut senden' })).toBeEnabled()
   await expect(page.getByRole('status')).toHaveCount(0)
 })
 
@@ -156,7 +156,7 @@ test('legacy reservation requires an explicit reconciliation action', async ({ p
 test('another account cannot see or replay the original account pending reservation', async ({ page }) => {
   const writes = await fixture(page, { lost: true })
   await create(page)
-  await expect(page.getByRole('button', { name: 'Reservierungsänderung erneut senden' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Reservierungsänderung erneut senden' })).toBeEnabled()
   await page.addInitScript(() => {
     const auth = JSON.parse(localStorage.getItem('auth-storage') || '{}')
     auth.state.user.id = '9f629a50-099e-4b67-a43a-83fbb31d612b'

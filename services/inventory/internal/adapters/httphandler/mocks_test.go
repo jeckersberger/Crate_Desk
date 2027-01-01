@@ -674,6 +674,15 @@ func (m *mockAvailabilityRepo) GetEquipmentAvailability(_ context.Context, _ uui
 	return &domain.EquipmentAvailability{EquipmentID: id, From: from, To: to, Bookings: []domain.AvailabilityBooking{}, Intervals: []domain.AvailabilityInterval{}}, nil
 }
 
+func (m *mockAvailabilityRepo) GetEquipmentAvailabilities(ctx context.Context, tenant uuid.UUID, windows []domain.EquipmentWindow) ([]*domain.EquipmentAvailability, error) {
+	result := []*domain.EquipmentAvailability{}
+	for _, w := range windows {
+		detail, _ := m.GetEquipmentAvailability(ctx, tenant, w.EquipmentID, w.From, w.To)
+		result = append(result, detail)
+	}
+	return result, nil
+}
+
 func newMockAvailabilityRepo() *mockAvailabilityRepo {
 	return &mockAvailabilityRepo{}
 }

@@ -345,8 +345,23 @@ func TestInterruptedCopyContinuesWithTheSamePlan(t *testing.T) {
 	if err != nil || len(copied.Reservations) != 3 || len(copied.Shortages) != 0 || f.count(t) != 2 {
 		t.Fatalf("resumed copy: %+v %v (%d projects)", copied.CreationResult, err, f.count(t))
 	}
-	if list, _ := f.reserve.ListAuthoritative(ctx, f.caller.Auth, f.caller.Tenant, &copied.Project.ID, nil); len(list) != 3 {
+	list, _ := f.reserve.ListAuthoritative(ctx, f.caller.Auth, f.caller.Tenant, &copied.Project.ID, nil)
+	if len(list) != 3 {
 		t.Fatalf("material was booked twice: %d", len(list))
+	}
+	// Only the asked project and device are read from the database.
+	device := list[0].EquipmentID
+	own, err := NewReservationRepo(f.projects.pool, nil).List(ctx, f.caller.Tenant, &copied.Project.ID, &device)
+	if err != nil || len(own) == 0 {
+		t.Fatalf("no reservation of the device in the copy: %v", err)
+	}
+	for _, item := range own {
+		if item.ProjectID != copied.Project.ID || item.EquipmentID != device {
+			t.Fatalf("foreign reservation: %+v", item)
+		}
+	}
+	if all, err := NewReservationRepo(f.projects.pool, nil).List(ctx, f.caller.Tenant, nil, nil); err != nil || len(all) <= 3 {
+		t.Fatalf("unfiltered list: %d %v", len(all), err)
 	}
 }
 

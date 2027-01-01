@@ -28,15 +28,12 @@ func (s *ReservationService) ListAuthoritative(ctx context.Context, auth string,
 	if err != nil {
 		return nil, err
 	}
-	local, err := s.reservationRepo.List(ctx, tenant)
+	local, err := s.reservationRepo.List(ctx, tenant, project, equipment)
 	if err != nil {
 		return nil, err
 	}
 	byID := make(map[uuid.UUID]*domain.Reservation)
 	for _, r := range local {
-		if project != nil && r.ProjectID != *project || equipment != nil && r.EquipmentID != *equipment {
-			continue
-		}
 		copy := *r
 		copy.ReconciliationRequired = copy.RentalRequirementID == nil
 		byID[r.ID] = &copy

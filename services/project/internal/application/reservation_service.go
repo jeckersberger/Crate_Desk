@@ -146,7 +146,7 @@ func (s *ReservationService) GetByID(ctx context.Context, id, tenantID uuid.UUID
 }
 
 func (s *ReservationService) List(ctx context.Context, tenantID uuid.UUID) ([]*domain.Reservation, error) {
-	items, err := s.reservationRepo.List(ctx, tenantID)
+	items, err := s.reservationRepo.List(ctx, tenantID, nil, nil)
 	if err != nil {
 		return nil, fmt.Errorf("list reservations: %w", err)
 	}

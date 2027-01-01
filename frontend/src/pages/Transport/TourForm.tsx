@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { Input } from '../../components/Form/Input'
 import { Select } from '../../components/Form/Select'
 import { TextArea } from '../../components/Form/TextArea'
+import { ProjectSelect, type ProjectChoice } from '../../components/ProjectSelect/ProjectSelect'
+import { useProjectRefs } from '../../hooks/useProjectRefs'
 import { fromLocalInput, overlaps, toLocalInput, transportApi } from '../../services/transport'
 import { TOUR_TYPE_LABELS, type Tour, type TourInput, type TourType, type Vehicle } from '../../types/transport'
 import { formatDateTime } from './transportFormat'
@@ -10,7 +12,7 @@ import { QueryNotice } from './transportViews'
 import { TripPriceFields } from './TripPriceFields'
 import { useTripAddresses } from './tripAddresses'
 import { useTripPrice } from './useTripPrice'
-import { useDrivers, useProjects, useVehicles } from './useTransport'
+import { useDrivers, useVehicles } from './useTransport'
 
 interface TourFormProps {
   tour?: Tour
@@ -44,7 +46,11 @@ export function TourForm({ tour, projectId, busy, error, submitLabel, onSubmit, 
   const known = useTripAddresses(form.project_id, !tour)
   const [pickup, delivery] = form.type === 'pickup' ? [known.venue, known.company] : [known.company, known.venue]
   const pickupAddress = typed.pickup ?? pickup, deliveryAddress = typed.delivery ?? delivery
-  const vehicles = useVehicles(), drivers = useDrivers(), projects = useProjects()
+  const vehicles = useVehicles(), drivers = useDrivers()
+  const [picked, setPicked] = useState<ProjectChoice | null>(null)
+  const linked = useProjectRefs([picked ? null : form.project_id])
+  // Der gespeicherte Verweis bleibt sichtbar, auch wenn das Projekt nicht (mehr) geladen werden kann.
+  const project = picked ?? (form.project_id ? { id: form.project_id, name: linked.data?.[form.project_id]?.name ?? (linked.isFetching ? 'Wird geladen…' : 'Gewähltes Projekt') } : null)
   const openTours = useQuery({ queryKey: ['transport', 'open-tours'], queryFn: ({ signal }) => transportApi.listOpenTours(signal) })
 
   const trip = useTripPrice({ from: pickupAddress, to: deliveryAddress, vehicle: vehicles.data?.find(vehicle => vehicle.id === form.vehicle_id), initial: tour })
@@ -63,8 +69,6 @@ export function TourForm({ tour, projectId, busy, error, submitLabel, onSubmit, 
   const address = (name: keyof typeof typed, value: string) => ({
     id: `tour-${name}_address`, value, onChange: (event: { target: { value: string } }) => { trip.addressChanged(); setTyped({ ...typed, [name]: event.target.value }) },
   })
-  const projectOptions = (projects.data ?? []).filter(project => project.status !== 'cancelled' || project.id === form.project_id)
-    .map(project => ({ value: project.id, label: project.name }))
   const vehicleOptions = (vehicles.data ?? []).filter(vehicle => vehicle.status !== 'retired' || vehicle.id === form.vehicle_id)
     .map(vehicle => ({ value: vehicle.id, label: vehicleLabel(vehicle, !!conflict(vehicle.id)) }))
   const driverOptions = (drivers.data ?? []).filter(driver => driver.is_active || driver.id === form.driver_id)
@@ -85,11 +89,10 @@ export function TourForm({ tour, projectId, busy, error, submitLabel, onSubmit, 
       {error && <p role="alert" className="transport-notice transport-notice--danger">{error}</p>}
       <QueryNotice query={vehicles} loading="Fahrzeuge werden geladen…" />
       <QueryNotice query={drivers} loading="Fahrer werden geladen…" />
-      <QueryNotice query={projects} loading="Projekte werden geladen…" />
       <QueryNotice query={openTours} loading="Belegung der Fahrzeuge wird geladen…" />
       <div className="form-grid">
         <Select label="Tourart" options={Object.entries(TOUR_TYPE_LABELS).map(([value, label]) => ({ value, label }))} {...field('type')} />
-        <Select label="Projekt" options={[{ value: '', label: 'Ohne Projekt' }, ...withCurrent(projectOptions, form.project_id, 'Gewähltes Projekt')]} {...field('project_id')} />
+        <ProjectSelect id="tour-project_id" label="Projekt" placeholder="Ohne Projekt – tippen zum Suchen" value={project} onChange={choice => { setPicked(choice); setForm(current => ({ ...current, project_id: choice?.id ?? '' })) }} />
         <Input label="Abfahrt *" type="datetime-local" required {...field('departure')} />
         <Input label="Ankunft *" type="datetime-local" required error={periodInvalid ? 'Die Ankunft muss nach der Abfahrt liegen.' : undefined} {...field('arrival')} />
         <Select label="Fahrzeug" options={[{ value: '', label: 'Noch offen' }, ...withCurrent(vehicleOptions, form.vehicle_id, 'Gewähltes Fahrzeug')]} {...field('vehicle_id')} onChange={event => { trip.vehicleChanged(); field('vehicle_id').onChange(event) }} />

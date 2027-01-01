@@ -70,6 +70,23 @@ func TestCustomerRequestsAnswerWithoutServerErrors(t *testing.T) {
 		t.Errorf("foreign tenant finds %d", got)
 	}
 
+	// Names behind references come with one request, archived customers included.
+	if code, answer := call(tenant, "DELETE", "/api/v1/customers/"+id, ""); code >= 300 {
+		t.Fatalf("archive: %d %s", code, answer)
+	}
+	if got := search(tenant, "/api/v1/customers/?ids=", id+","+uuid.NewString()); got != 1 {
+		t.Errorf("ids find %d, want the archived customer", got)
+	}
+	if got := search(foreign, "/api/v1/customers/?ids=", id); got != 0 {
+		t.Errorf("foreign tenant finds %d by id", got)
+	}
+	if code, _ := call(tenant, "GET", "/api/v1/customers/?ids=", ""); code != 400 {
+		t.Errorf("empty selection: %d", code)
+	}
+	if code, answer := call(tenant, "PUT", "/api/v1/customers/"+id, `{"is_active":true}`); code != 200 {
+		t.Fatalf("restore: %d %s", code, answer)
+	}
+
 	if code, answer := call(tenant, "PUT", "/api/v1/customers/"+id, `{"discount_bp":1250}`); code != 200 {
 		t.Fatalf("discount: %d %s", code, answer)
 	}

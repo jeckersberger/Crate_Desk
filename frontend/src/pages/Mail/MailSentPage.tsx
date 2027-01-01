@@ -10,7 +10,7 @@ import type { MailListFilter, MailMessage } from '../../types/mail'
 import { MailDetail } from './MailDetail'
 import { MAILS_PER_PAGE, MailList } from './MailList'
 import { MailNav } from './MailNav'
-import { useDebounced } from './useDebounced'
+import { useDebounced } from '../../hooks/useDebounced'
 
 function SentMails() {
   const [params, setParams] = useSearchParams()

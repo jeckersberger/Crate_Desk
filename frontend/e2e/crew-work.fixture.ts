@@ -124,6 +124,7 @@ export async function crewFixture(page: Page, role: Role, initial: Partial<State
     const visible = (row: Row) => manager ? row : { ...row, hourly_rate: 0 }
     if (path === '/api/v1/projects') return { data: [projectRow(stadtfest, 'Stadtfest'), projectRow(gala, 'Gala')], meta: { page: Number(query.get('page')), per_page: Number(query.get('per_page')), total: 2 } }
     if (path === `/api/v1/projects/${stadtfest}`) return { data: projectRow(stadtfest, 'Stadtfest') }
+    if (path === `/api/v1/projects/${gala}`) return { data: projectRow(gala, 'Gala') }
     if (path === '/api/v1/crew') return { data: state.members.map(visible), meta: { page: 1, per_page: state.members.length, total: state.members.length } }
     if (path === '/api/v1/crew/me') return { data: own && visible(own) }
     if (path === '/api/v1/crew/me/assignments') return { data: state.assignments.filter(row => row.crew_member_id === own?.id) }

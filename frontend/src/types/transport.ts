@@ -176,7 +176,6 @@ export interface TourSummary { open_orders: number; completed_orders: number; km
 
 export interface Driver { id: string; name: string; role: string; is_active: boolean; user_id: string | null }
 
-export interface ProjectChoice { id: string; name: string; status: string }
 
 export interface EquipmentChoice {
   id: string

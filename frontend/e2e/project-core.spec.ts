@@ -65,7 +65,7 @@ test('eine unbestätigte Kopie wird nach Neuladen mit derselben Kennung wiederho
   await page.goto(`/projects/${project}`)
   await page.getByRole('button', { name: 'Projekt kopieren' }).click()
   await copyDialog(page).getByRole('button', { name: 'Projekt kopieren' }).click()
-  await expect(copyDialog(page).getByRole('button', { name: 'Erneut senden' })).toBeVisible()
+  await expect(copyDialog(page).getByRole('button', { name: 'Erneut senden' })).toBeEnabled()
   await page.reload()
   await page.getByRole('button', { name: 'Projekt kopieren' }).click()
   await expect(copyDialog(page).getByLabel('Name des neuen Projekts *')).toBeDisabled()

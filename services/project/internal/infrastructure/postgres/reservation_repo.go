@@ -106,14 +106,24 @@ func (r *ReservationRepo) GetByID(ctx context.Context, id uuid.UUID, tenantID uu
 	return res, nil
 }
 
-// List returns all reservations for a tenant, ordered by start_date ascending.
-func (r *ReservationRepo) List(ctx context.Context, tenantID uuid.UUID) ([]*domain.Reservation, error) {
+// List returns the reservations of a tenant, of one project or for one device
+// when given, ordered by start_date ascending.
+func (r *ReservationRepo) List(ctx context.Context, tenantID uuid.UUID, project, equipment *uuid.UUID) ([]*domain.Reservation, error) {
 	query := fmt.Sprintf(
-		`SELECT %s FROM reservations WHERE tenant_id = $1 ORDER BY start_date ASC`,
+		`SELECT %s FROM reservations WHERE tenant_id = $1`,
 		reservationColumns,
 	)
+	args := []any{tenantID}
+	if project != nil {
+		args = append(args, *project)
+		query += fmt.Sprintf(" AND project_id = $%d", len(args))
+	}
+	if equipment != nil {
+		args = append(args, *equipment)
+		query += fmt.Sprintf(" AND equipment_id = $%d", len(args))
+	}
 
-	rows, err := r.pool.Query(ctx, query, tenantID)
+	rows, err := r.pool.Query(ctx, query+" ORDER BY start_date ASC", args...)
 	if err != nil {
 		return nil, fmt.Errorf("reservation_repo: list query: %w", err)
 	}

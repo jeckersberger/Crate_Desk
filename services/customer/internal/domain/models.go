@@ -75,4 +75,6 @@ type CustomerFilter struct {
 	// Archived selects archived customers instead of the active ones.
 	Archived bool   `json:"archived,omitempty"`
 	Search   string `json:"search,omitempty"`
+	// IDs selects exactly these customers, archived ones included.
+	IDs []uuid.UUID `json:"ids,omitempty"`
 }

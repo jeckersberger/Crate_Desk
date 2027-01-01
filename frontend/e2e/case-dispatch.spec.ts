@@ -40,7 +40,7 @@ for (const mode of ['', 'lost', 'refresh-failed', 'wrong-event']) test(`atomic c
   await page.getByLabel('Alle angezeigten Positionen gemeinsam ausgeben.').check()
   await page.getByRole('button', { name: 'Case-Ausgabe verbindlich buchen' }).click()
   if (mode === 'lost' || mode === 'wrong-event') await expect(page.getByRole('heading', { name: 'Unbestätigter Case-Auftrag' })).toBeVisible()
-  if (mode === 'lost') { await page.reload(); await page.getByRole('button', { name: 'Gespeicherten Auftrag erneut prüfen' }).click(); await expect.poll(() => f.writes.length).toBe(2); expect(f.writes[1]).toEqual(f.writes[0]) }
+  if (mode === 'lost') { await expect(page.getByRole('button', { name: 'Gespeicherten Auftrag erneut prüfen' })).toBeEnabled(); await page.reload(); await page.getByRole('button', { name: 'Gespeicherten Auftrag erneut prüfen' }).click(); await expect.poll(() => f.writes.length).toBe(2); expect(f.writes[1]).toEqual(f.writes[0]) }
   if (mode === 'wrong-event') { await expect(page.getByRole('region', { name: 'Bestätigter Case-Beleg' })).toHaveCount(0); return }
   await expect(page.getByRole('region', { name: 'Bestätigter Case-Beleg' })).toBeVisible()
   if (mode === 'refresh-failed') { await page.reload(); await expect(page.getByRole('region', { name: 'Bestätigter Case-Beleg' })).toBeVisible(); expect(f.writes).toHaveLength(1) }
@@ -121,7 +121,7 @@ test('partial damaged return retains custody until all units and explicit contai
 test('case handover finalizes the complete confirmed group and retries identical frozen request after lost response', async ({ page }) => {
   const f = await dispatchFixture(page, 'lost-finalize')
   await page.getByLabel('Alle angezeigten Positionen gemeinsam ausgeben.').check(); await page.getByRole('button', { name: 'Case-Ausgabe verbindlich buchen' }).click()
-  await page.getByRole('button', { name: 'Case-Übergabe ohne Unterschrift abschließen' }).click(); await expect(page.getByRole('button', { name: 'Gespeicherten Übergabeabschluss erneut prüfen' })).toBeVisible()
+  await page.getByRole('button', { name: 'Case-Übergabe ohne Unterschrift abschließen' }).click(); await expect(page.getByRole('button', { name: 'Gespeicherten Übergabeabschluss erneut prüfen' })).toBeEnabled()
   await page.reload(); await page.getByRole('button', { name: 'Gespeicherten Übergabeabschluss erneut prüfen' }).click(); await expect(page.getByRole('article', { name: 'Übergabeprotokoll' })).toBeVisible()
   expect(f.finalizations).toHaveLength(2); expect(f.finalizations[1]).toEqual(f.finalizations[0]); expect(f.writes).toHaveLength(1)
 })

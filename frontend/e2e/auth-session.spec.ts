@@ -1,6 +1,9 @@
 import { test, expect, type Page } from '@playwright/test'
 import { createHash } from 'node:crypto'
 
+// Ohne HTTPS gibt der Browser künstlichen Testseiten keinen Zugriff auf die Programmdateien; die App selbst prüft http-address.spec.
+test.skip(!!process.env.E2E_HTTP, 'braucht eine sichere Adresse')
+
 const tenantA = '0c6a593d-f172-4d54-88be-a2608cfdf64c'
 const tenantB = '36b3b6e4-e062-46fd-8505-52ae778fc6fe'
 const userA = '4e0db0a2-7fe1-4369-b216-8080161ae10d'
